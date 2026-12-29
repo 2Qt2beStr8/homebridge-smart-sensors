@@ -4,11 +4,11 @@
 
 # Smart Sensors für Homebridge
 
-🇬🇧 [English version](../README.md)
-
 <p align="center">
   <a href="https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge"><img alt="Certified by Homebridge" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@2qt2bestr8/homebridge-smart-sensors.json&amp;style=for-the-badge&amp;logo=homebridge&amp;logoColor=white"></a>
 </p>
+
+🇬🇧 [English version](../README.md)
 
 <p align="center">
     <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-smart-sensors"><img src="https://img.shields.io/npm/v/@2qt2bestr8/homebridge-smart-sensors.svg?style=flat-square" alt="npm"></a>
