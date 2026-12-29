@@ -55,7 +55,7 @@ module.exports = api => api.registerPlatform('TestHome', class {
             this.value = 12.5;
           }
         }
-        Consumption.UUID = 'E863F10D-079E-48FF-8F27-9C2607F52D06';
+        Consumption.UUID = 'E863F10D-079E-48FF-8F27-9C2605A29F52';
         const outlet = service(S.Outlet, { On: true })(accessory);
         if (!outlet.testCharacteristic(Consumption)) outlet.addCharacteristic(Consumption);
         outlet.updateCharacteristic(Consumption, 12.5);
@@ -86,7 +86,8 @@ function start(sensors) {
   for (const stream of [child.stdout, child.stderr]) {
     stream.on('data', chunk => {
       output += chunk;
-      process.stdout.write(chunk);
+      // Without the code for pairing, which fills the whole log.
+      process.stdout.write(String(chunk).split('\n').filter(line => !line.includes('\u001b[4')).join('\n'));
     });
   }
 }

@@ -1,0 +1,50 @@
+name: Value missing or wrong
+description: A value of another plugin is not in the list, or it is shown incorrectly
+labels: [value-support]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check first whether the **Accessories** page of the Homebridge UI shows the device. If it does not, the plugin cannot read it either.
+
+        **Please remove personal data before you post anything:** names of people, the PIN of your Homebridge and IP addresses.
+
+        🇩🇪 Du darfst gerne auf Deutsch schreiben.
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin of the device
+      description: The Homebridge plugin that the device comes from.
+      placeholder: homebridge-xyz
+    validations:
+      required: true
+  - type: input
+    id: value
+    attributes:
+      label: Device and value
+      placeholder: Temperature sensor, current temperature
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - The value is not in the list
+        - The text or the unit is wrong
+        - The value is not updated
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What you see, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin and Homebridge versions
+      placeholder: Plugin 1.0.0, Homebridge 2.6.0
+    validations:
+      required: true

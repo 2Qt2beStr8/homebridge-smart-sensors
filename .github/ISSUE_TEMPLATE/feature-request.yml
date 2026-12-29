@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest an improvement or a new function
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your idea. Please look first whether [your wish is already there](https://github.com/2Qt2beStr8/homebridge-smart-sensors/issues?q=is%3Aissue+label%3Aenhancement). If so, a 👍 on it helps more than a second entry.
+
+        🇩🇪 Du darfst gerne auf Deutsch schreiben.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      description: Describe the use case and what is difficult or impossible today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested solution
+      description: Explain the behaviour you would expect.
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      placeholder: 1.0.0
+    validations:
+      required: false

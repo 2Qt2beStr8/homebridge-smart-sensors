@@ -20,7 +20,14 @@ jobs:
       - run: npm run lint
       - run: npm test
       - name: Stage package for approval
+        env:
+          # Only for the very first version: npm accepts a trusted publisher only for a package that exists.
+          # The token has the permission "Read and write (stage only)". Delete the secret after the first version.
+          FIRST_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
+          if [ -n "$FIRST_TOKEN" ]; then
+            export NODE_AUTH_TOKEN="$FIRST_TOKEN"
+          fi
           VERSION=$(node -p "require('./package.json').version")
           if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
             echo "The release tag $GITHUB_REF_NAME does not match version $VERSION in package.json."

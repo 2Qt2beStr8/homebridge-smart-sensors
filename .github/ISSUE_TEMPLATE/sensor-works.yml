@@ -1,0 +1,58 @@
+name: Sensor works
+description: Tell us which sensors you use successfully (or with problems), so the testing status grows
+labels: [sensor-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. Reports of what works are as valuable as bug reports. They let us mark functions as tested in the README.
+
+        **Please remove personal data before you post anything:** names of people, passwords, the PIN of your Homebridge and IP addresses.
+
+        🇩🇪 Du darfst gerne auf Deutsch schreiben.
+  - type: checkboxes
+    id: tested
+    attributes:
+      label: What you tested
+      options:
+        - label: Too warm or too cold
+        - label: Open for too long
+        - label: Appliance finished
+        - label: Appliance has stopped
+        - label: Battery low
+        - label: Airing helps
+        - label: Stale air
+        - label: Own rule with AND or OR
+        - label: Critical message (leak sensor)
+        - label: Values of Matter devices
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works as expected
+        - Works, with small problems
+        - Does not work
+    validations:
+      required: true
+  - type: input
+    id: plugins
+    attributes:
+      label: Plugins and devices that the values come from
+      placeholder: homebridge-xyz, door sensor
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything that did not work or looked odd.
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Plugin and Homebridge versions
+      placeholder: Plugin 1.0.0, Homebridge 2.6.0
+    validations:
+      required: true

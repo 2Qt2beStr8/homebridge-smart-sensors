@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please fill in all fields so it can be reproduced.
+
+        **Please remove personal data before you post anything:** names of people, passwords, the PIN of your Homebridge and IP addresses.
+
+        🇩🇪 Du darfst gerne auf Deutsch schreiben.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Which sensor is it about?
+      options:
+        - Too warm or too cold
+        - Open for too long
+        - Appliance finished
+        - Appliance has stopped
+        - Battery low
+        - Airing helps
+        - Stale air
+        - My own rule
+        - The settings page
+        - All or something else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: Describe what you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The lines of the plugin from the Homebridge log. "Write more to the log" under "More settings" helps.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin, Homebridge and Node.js versions
+      placeholder: Plugin 1.0.0, Homebridge 2.6.0, Node.js 24
+    validations:
+      required: true
