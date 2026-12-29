@@ -55,6 +55,11 @@ const WORDS: Record<string, Words> = {
 
 /** Units of HomeKit types that do not name one themselves. */
 const UNITS: Record<string, string> = {
+  Consumption: ' W',
+  TotalConsumption: ' kWh',
+  Voltage: ' V',
+  ElectricCurrent: ' A',
+  AirPressure: ' hPa',
   CarbonDioxideLevel: ' ppm',
   CarbonDioxidePeakLevel: ' ppm',
   CarbonMonoxideLevel: ' ppm',

@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { writeTestHome } from './test-home.mjs';
 import { createClient, listValues, readBridgeAccess, searchServices } from '../dist/values.js';
 
 const PIN = '031-45-154';
@@ -19,53 +20,10 @@ const storage = join(work, 'storage');
 const temperatureFile = join(work, 'temperature');
 
 mkdirSync(join(plugins, '@2qt2bestr8'), { recursive: true });
-mkdirSync(join(plugins, 'homebridge-test-home'));
 mkdirSync(storage);
 symlinkSync(root, join(plugins, '@2qt2bestr8', 'homebridge-smart-sensors'));
 writeFileSync(temperatureFile, '9');
-writeFileSync(join(plugins, 'homebridge-test-home', 'package.json'), JSON.stringify({
-  name: 'homebridge-test-home', version: '1.0.0', main: 'index.js', keywords: ['homebridge-plugin'], engines: { homebridge: '>=1.8.0', node: '>=22' },
-}));
-writeFileSync(join(plugins, 'homebridge-test-home', 'index.js'), `
-const { readFileSync } = require('node:fs');
-module.exports = api => api.registerPlatform('TestHome', class {
-  constructor() {
-    this.cached = new Map();
-    api.on('didFinishLaunching', () => {
-      const { Service: S, Characteristic: C, Formats, Perms, uuid } = api.hap;
-      const add = (name, ...parts) => {
-        const known = this.cached.get(name);
-        const accessory = known ?? new api.platformAccessory(name, uuid.generate(name));
-        parts.forEach(part => part(accessory));
-        if (!known) api.registerPlatformAccessories('homebridge-test-home', 'TestHome', [accessory]);
-      };
-      const service = (type, values) => accessory => {
-        const item = accessory.getService(type) ?? accessory.addService(type, accessory.displayName);
-        Object.entries(values).forEach(([key, value]) => item.updateCharacteristic(C[key], value));
-        return item;
-      };
-      let fridge;
-      add('Fridge', accessory => { fridge = service(S.TemperatureSensor, { CurrentTemperature: 9 })(accessory); });
-      add('Window', service(S.ContactSensor, { ContactSensorState: 1 }), service(S.Battery, { BatteryLevel: 8, StatusLowBattery: 1 }));
-      add('Washer', accessory => {
-        // The power as the Eve app reads it. Many plugins offer it.
-        class Consumption extends C {
-          constructor() {
-            super('Consumption', Consumption.UUID, { format: Formats.FLOAT, unit: 'W', perms: [Perms.PAIRED_READ, Perms.NOTIFY], minValue: 0, maxValue: 100000, minStep: 0.1 });
-            this.value = 12.5;
-          }
-        }
-        Consumption.UUID = 'E863F10D-079E-48FF-8F27-9C2605A29F52';
-        const outlet = service(S.Outlet, { On: true })(accessory);
-        if (!outlet.testCharacteristic(Consumption)) outlet.addCharacteristic(Consumption);
-        outlet.updateCharacteristic(Consumption, 12.5);
-      });
-      setInterval(() => fridge.updateCharacteristic(C.CurrentTemperature, Number(readFileSync(${JSON.stringify(temperatureFile)}, 'utf8'))), 500);
-    });
-  }
-  configureAccessory(accessory) { this.cached.set(accessory.displayName, accessory); }
-});
-`);
+writeTestHome(join(plugins, 'homebridge-test-home'), temperatureFile);
 
 // The numbers of the accessories are only known when Homebridge runs. So it runs twice.
 const config = sensors => ({
@@ -166,6 +124,8 @@ try {
   check(!on['Battery low'] && !on['Laundry is done'], 'the other sensors wait');
   check(!output.includes('was not found in Homebridge'), 'no value is missing');
   check(/chosen values and [23] battery values read/.test(output), 'the batteries are read');
+  const again = await searchServices(createClient(access, quiet), access.usernames.length);
+  check(again.found === 2 && listValues(again.services).length === values.length, 'the own sensors are not in the list');
   await until(() => output.includes('Laundry is done: the appliance is running'), 'the washer is recognised', 30);
   writeFileSync(temperatureFile, '4');
   await until(async () => (await sensors())['Fridge and window'] === 0, 'the sensors turn off', 20);
@@ -179,7 +139,7 @@ try {
   const after = await sensors();
   check(after['Fridge too warm'] === 1, 'a restart keeps the state');
   check(Object.keys(after).length === 1, 'deleted sensors are gone');
-  check(!/error|ERROR|Characteristic .* warning/.test(output.replaceAll(/\[debug\].*/g, '')), 'no errors in the log');
+  check(!/error|generated a warning/i.test(output.replaceAll(/\[debug\].*/g, '')), 'no errors in the log');
   console.log('All checks with a real Homebridge passed.');
 } catch (error) {
   console.error(`✗ ${error.message}`);

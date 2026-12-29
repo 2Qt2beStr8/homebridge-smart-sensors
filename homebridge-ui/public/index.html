@@ -140,10 +140,14 @@
   const toShown = (limit, unit) => unit === 'celsius' && fahrenheit() ? Math.round((limit * 9 / 5 + 32) * 10) / 10 : limit;
   const toStored = (limit, unit) => unit === 'celsius' && fahrenheit() ? Math.round((limit - 32) * 5 / 9 * 1000) / 1000 : limit;
   const UNITS = { percentage: '%', arcdegrees: '°', lux: 'lx', seconds: 's' };
+  /** Not every plugin names the unit. */
+  const TYPE_UNITS = {
+    Consumption: 'W', TotalConsumption: 'kWh', Voltage: 'V', ElectricCurrent: 'A', AirPressure: 'hPa',
+    CarbonDioxideLevel: 'ppm', CarbonDioxidePeakLevel: 'ppm', CarbonMonoxideLevel: 'ppm', CarbonMonoxidePeakLevel: 'ppm', PM2_5Density: 'µg', PM10Density: 'µg', VOCDensity: 'µg',
+  };
   const unitText = ref => {
     if (ref.unit === 'celsius') return fahrenheit() ? '°F' : '°C';
-    if (/^Carbon(Di|Mono)oxide(Peak)?Level$/.test(ref.type ?? '')) return ref.unit || 'ppm';
-    return UNITS[ref.unit] ?? ref.unit ?? '';
+    return UNITS[ref.unit] ?? (ref.unit || TYPE_UNITS[ref.type] || '');
   };
   const statesOf = type => stateNames[type] ?? tr(['active', 'not active'], ['aktiv', 'nicht aktiv']);
 
@@ -206,7 +210,7 @@
   const CLEAR_TYPES = new Set(['On', 'ContactSensorState', 'CurrentDoorState', 'LockCurrentState', 'MotionDetected', 'OccupancyDetected', 'LeakDetected', 'SmokeDetected']);
   const titleOf = value => CLEAR_TYPES.has(value.type) ? value.device : `${value.device}: ${valueName(value.value)}`;
 
-  const isPower = value => value.unit === 'W' || /^(Current)?Consumption$/.test(value.type);
+  const isPower = value => value.type === 'Consumption';
   const FILTERS = {
     temperature: value => value.type === 'CurrentTemperature',
     humidity: value => value.type === 'CurrentRelativeHumidity',

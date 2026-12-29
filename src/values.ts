@@ -45,6 +45,7 @@ const HIDDEN_TYPES = new Set([
   'ConfiguredName', 'Name', 'Version', 'ServiceLabelIndex', 'ServiceLabelNamespace', 'Identifier', 'IsConfigured', 'StatusActive', 'StatusFault',
   'TemperatureDisplayUnits', 'LockPhysicalControls', 'ValveType', 'ProgrammableSwitchEvent', 'ActiveIdentifier', 'SleepDiscoveryMode', 'InputSourceType',
   'CurrentVisibilityState', 'TargetVisibilityState', 'VolumeControlType', 'ConfigurationState', 'CharacteristicValueActiveTransitionCount',
+  'ResetTotal', 'HistoryStatus', 'HistoryEntries', 'HistoryRequest', 'ConfigCommand', 'Char11E', 'SetTime', 'LastActivation', 'OpenDuration', 'ClosedDuration', 'Sensitivity',
 ]);
 
 export const INSECURE_MODE_HELP = 'Turn on "Enable UI Accessory Control" in the Homebridge UI (Settings > Startup & Environment) and restart Homebridge.';

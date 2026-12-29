@@ -31,3 +31,24 @@ jobs:
           node-version: 24
       - run: npm install --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=2000
       - run: npm run test:homebridge
+  settings:
+    name: Settings page (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [en, de]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=2000
+      - run: npm install --no-save --no-audit --no-fund --ignore-scripts playwright-core
+      - run: node scripts/real-ui.mjs ${{ matrix.language }}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: settings-page-${{ matrix.language }}
+          path: pictures

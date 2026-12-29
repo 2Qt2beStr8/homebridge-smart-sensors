@@ -23,7 +23,8 @@ export class SensorAccessory {
     info
       .setCharacteristic(C.Manufacturer, MANUFACTURER)
       .setCharacteristic(C.Model, MODELS[settings.rule.kind])
-      .setCharacteristic(C.SerialNumber, settings.id);
+      // HomeKit needs more than one character. An ID that was written by hand can be shorter.
+      .setCharacteristic(C.SerialNumber, `sensor-${settings.id}`);
     // The kind of sensor can be changed in the settings.
     const types = { contact: S.ContactSensor, leak: S.LeakSensor, occupancy: S.OccupancySensor, motion: S.MotionSensor } satisfies Record<ShowAs, unknown>;
     for (const [show, type] of Object.entries(types)) {
