@@ -1,11 +1,11 @@
 # Smart Sensors for Homebridge
 
-### 🇩🇪 [Deutsche Anleitung: hier klicken](docs/README.de.md)
+### 🇩🇪 [Deutsche Anleitung: hier klicken](https://github.com/2Qt2beStr8/homebridge-smart-sensors/blob/main/docs/README.de.md)
 
 <br>
 
 <p align="center">
-  <img src="logo.png" alt="Logo: a gauge under a yellow roof" width="160">
+  <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-smart-sensors/main/logo.png" alt="Logo: a sensor with radio waves under a yellow roof" width="160">
 </p>
 
 <p align="center">
@@ -14,16 +14,24 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-smart-sensors"><img alt="npm version" src="https://img.shields.io/npm/v/@2qt2bestr8/homebridge-smart-sensors?label=npm"></a>
-  <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-smart-sensors"><img alt="npm downloads" src="https://img.shields.io/npm/dm/@2qt2bestr8/homebridge-smart-sensors"></a>
-  <a href="https://github.com/2Qt2beStr8/homebridge-smart-sensors/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/2Qt2beStr8/homebridge-smart-sensors/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Node.js 22, 24 and 26" src="https://img.shields.io/badge/Node.js-22%20%7C%2024%20%7C%2026-339933">
-  <img alt="Homebridge 1.8 and 2.x" src="https://img.shields.io/badge/Homebridge-1.8%20%7C%202.x-0E94D2">
-  <a href="./LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-smart-sensors"><img src="https://img.shields.io/npm/v/@2qt2bestr8/homebridge-smart-sensors.svg?style=flat-square" alt="npm"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-smart-sensors"><img src="https://img.shields.io/npm/dt/@2qt2bestr8/homebridge-smart-sensors.svg?style=flat-square" alt="npm downloads"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-smart-sensors/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/2Qt2beStr8/homebridge-smart-sensors/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-smart-sensors"><img src="https://img.shields.io/github/last-commit/2Qt2beStr8/homebridge-smart-sensors.svg?style=flat-square" alt="GitHub last commit"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-smart-sensors"><img src="https://img.shields.io/node/v/@2qt2bestr8/homebridge-smart-sensors.svg?style=flat-square" alt="node"></a>
+    <a href="https://github.com/homebridge/homebridge"><img src="https://img.shields.io/badge/homebridge-1.8%20%7C%202.x-0E94D2?style=flat-square" alt="Homebridge 1.8 and 2.x"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-smart-sensors/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@2qt2bestr8/homebridge-smart-sensors.svg?style=flat-square" alt="license"></a>
 </p>
 
 > [!NOTE]
 > This is a beta. See [Testing status](#testing-status) for what has been tested so far.
+
+## Screenshots
+
+<p>
+  <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-smart-sensors/main/docs/images/en/list.png" alt="Settings page with sample devices: list of the own sensors" width="300">
+  <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-smart-sensors/main/docs/images/en/editor.png" alt="Settings page with sample devices: the sensor Fridge too warm with its limit and time" width="300">
+</p>
 
 ## Why
 
@@ -69,7 +77,7 @@ These ideas are planned. There is no date, and plans can change.
 ## How it works
 
 <p align="center">
-  <img src="docs/how-it-works.svg" alt="The plugin runs in Homebridge, reads the values of your other plugins and offers new sensors to the Home app." width="640">
+  <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-smart-sensors/main/docs/how-it-works.svg" alt="The plugin runs in Homebridge, reads the values of your other plugins and offers new sensors to the Home app." width="640">
 </p>
 
 ## Contents
@@ -246,7 +254,7 @@ Still stuck? Turn on **Write more to the log** under **More settings** and [repo
 | --- | --- |
 | Automatic tests on Node.js 22, 24 and 26 | Yes |
 | Real Homebridge 2 with simulated devices: find values, turn sensors on and off, restart | Yes, automatically with every change |
-| Settings page in the real Homebridge UI | Not yet |
+| Settings page in the real Homebridge UI: create, change and delete sensors | Yes, automatically with every change |
 | Real devices and the Home app | Not yet |
 | Values of Matter devices | Not yet |
 

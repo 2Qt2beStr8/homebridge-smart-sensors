@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+## 1.0.0-beta.1
+
+First beta. It has been tested with a real Homebridge and simulated devices, but not yet with real devices and the Home app.
+
+- Create your own sensors for the Home app from the values of all your Homebridge plugins, also of Matter devices.
+- Templates: too warm or too cold, open for too long, appliance finished, appliance has stopped, battery low, airing helps, stale air.
+- Your own rules: limits and states, combined with AND or OR, with a duration.
+- Normal (contact sensor) or critical (leak sensor) messages, or an occupancy or motion sensor.
+- No false alarms: a margin at every limit, unknown values change nothing, and the state survives a restart of Homebridge.
+- Settings page in English and German, made for the phone.
