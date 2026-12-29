@@ -51,8 +51,10 @@ try {
       await wait(1_000);
     }
   }
-  await page.getByText('Smart Sensors').first().waitFor({ timeout: 60_000 });
   await wait(20_000);
+  console.log(page.url(), await page.locator('body').innerText());
+  console.log((await (await fetch('http://127.0.0.1:8581/api/plugins', { headers: { Authorization: `Bearer ${(await (await fetch('http://127.0.0.1:8581/api/auth/noauth', { method: 'POST' })).json()).access_token}` } })).json()).map?.(item => [item.name, item.displayName, item.settingsSchema]));
+  await page.getByText(/smart sensors/i).first().waitFor({ timeout: 30_000 });
   await picture('1-plugins');
   const card = page.locator('app-plugin-card', { hasText: 'Smart Sensors' }).first();
   console.log(await card.innerHTML());
@@ -63,6 +65,7 @@ try {
 } catch (error) {
   console.error(`✗ ${error.message}`);
   await picture('error').catch(() => undefined);
+  console.log(page.url(), await page.locator('body').innerText().catch(() => ''));
   process.exitCode = 1;
 } finally {
   console.log('Errors on the page:', problems);
