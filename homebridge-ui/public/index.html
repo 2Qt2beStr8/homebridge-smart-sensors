@@ -706,7 +706,7 @@
       element('div', { className: 'ss-field' },
         element('label', { for: 'show' }, tr('Kind of message', 'Art der Meldung')),
         select('show', SHOW_AS(), draft.show ?? 'contact', value => { draft.show = value; }),
-        element('div', { className: 'ss-help' }, tr('A critical message also gets through when the iPhone is silent. Apple Home words it like a water leak, but with the name of your sensor.', 'Eine kritische Meldung kommt auch durch, wenn das iPhone stumm ist. Apple Home formuliert sie wie einen Wasseralarm, aber mit dem Namen deines Sensors.'))),
+        element('div', { className: 'ss-help' }, tr('A critical message also gets through when the iPhone is silent. Apple Home words it like a water leak and may only show the room, so give the sensor a room that fits, for example “Fridge”.', 'Eine kritische Meldung kommt auch durch, wenn das iPhone stumm ist. Apple Home formuliert sie wie ein Wasserleck und zeigt teils nur den Raum. Gib dem Sensor deshalb in der Home-App einen passenden Raum, zum Beispiel „Kühlschrank“.'))),
       element('div', { id: 'problem', className: 'ss-note', role: 'alert' }, problem),
       element('div', { className: 'ss-row' }, button(tr('Apply', 'Übernehmen'), () => void apply().catch(error => { problem = `${tr('Error', 'Fehler')}: ${error?.message ?? error}`; render(); }), 'primary'), button(tr('Cancel', 'Abbrechen'), leave)),
     ];

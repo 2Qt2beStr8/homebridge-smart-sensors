@@ -164,10 +164,10 @@ You need a sensor for temperature and humidity inside and one outside. The value
 | Kind of message | In the Home app |
 | --- | --- |
 | Normal (contact sensor) | "Fridge too warm" was opened. |
-| Critical (leak sensor) | A critical alert, also when the iPhone is silent. Apple Home words it like a water leak, but with the name of your sensor. |
+| Critical (leak sensor) | A critical alert, also when the iPhone is silent. Apple Home words it like a water leak: the overview says "Leak detected in" and the room. |
 | Occupancy sensor, motion sensor | For automations, or if you like these words better. |
 
-You choose the name, Apple Home chooses the words around it. If you change the kind later, notifications and automations of this sensor have to be set up again.
+You choose the name, Apple Home chooses the words around it. For a critical message, the overview of the Home app only shows the room, not the name. So give this sensor a room that fits, for example "Fridge", and only use it for things that cannot wait. If you change the kind later, notifications and automations of this sensor have to be set up again.
 
 ## Matter devices
 
@@ -255,7 +255,7 @@ Still stuck? Turn on **Write more to the log** under **More settings** and [repo
 | Automatic tests on Node.js 22, 24 and 26 | Yes |
 | Real Homebridge 2 with simulated devices: find values, turn sensors on and off, restart | Yes, automatically with every change |
 | Settings page in the real Homebridge UI: create, change and delete sensors | Yes, automatically with every change |
-| Real devices and the Home app | Not yet |
+| Real devices and the Home app | First test passed: a critical sensor turns on and appears in the Home app. More tests are running |
 | Values of Matter devices | Not yet |
 
 Does it work for you? [Tell us what works](https://github.com/2Qt2beStr8/homebridge-smart-sensors/issues/new?template=sensor-works.yml).

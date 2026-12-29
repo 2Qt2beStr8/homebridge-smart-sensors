@@ -132,10 +132,10 @@ Du brauchst je einen Sensor für Temperatur und Luftfeuchtigkeit innen und auße
 | Art der Meldung | In der Home-App |
 | --- | --- |
 | Normal (Kontaktsensor) | „Kühlschrank zu warm“ wurde geöffnet. |
-| Kritisch (Wassersensor) | Ein kritischer Hinweis, auch wenn das iPhone stumm ist. Apple Home formuliert ihn wie einen Wasseralarm, aber mit dem Namen deines Sensors. |
+| Kritisch (Wassersensor) | Ein kritischer Hinweis, auch wenn das iPhone stumm ist. Apple Home formuliert ihn wie ein Wasserleck: In der Übersicht steht „Leck in“ und der Raum. |
 | Anwesenheitssensor, Bewegungssensor | Für Automationen, oder wenn dir diese Worte besser gefallen. |
 
-Den Namen bestimmst du, die Worte drumherum kommen von Apple Home. Änderst du später die Art, musst du Mitteilungen und Automationen dieses Sensors neu einrichten.
+Den Namen bestimmst du, die Worte drumherum kommen von Apple Home. Bei einer kritischen Meldung zeigt die Übersicht der Home-App nur den Raum, nicht den Namen. Gib diesem Sensor deshalb einen passenden Raum, zum Beispiel „Kühlschrank“, und nimm die Art nur für Dinge, die nicht warten können. Änderst du später die Art, musst du Mitteilungen und Automationen dieses Sensors neu einrichten.
 
 ## Matter-Geräte
 
@@ -193,7 +193,7 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 | Automatische Tests mit Node.js 22, 24 und 26 | Ja |
 | Echte Homebridge 2 mit simulierten Geräten: Werte finden, Sensoren ein und aus, Neustart | Ja, automatisch bei jeder Änderung |
 | Einstellungsseite in der echten Homebridge-Oberfläche: Sensor anlegen, ändern, löschen | Ja, automatisch bei jeder Änderung |
-| Echte Geräte und die Home-App | Noch nicht |
+| Echte Geräte und die Home-App | Erster Test bestanden: Ein kritischer Sensor geht an und erscheint in der Home-App. Weitere Tests laufen |
 | Werte von Matter-Geräten | Noch nicht |
 
 Läuft das Plugin bei dir? [Schreib uns, was funktioniert](https://github.com/2Qt2beStr8/homebridge-smart-sensors/issues/new?template=sensor-works.yml).
