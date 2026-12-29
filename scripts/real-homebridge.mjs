@@ -173,7 +173,8 @@ try {
 
   start([{ id: 'a', name: 'Fridge too warm', kind: 'rule', show: 'contact', minutes: 0, conditions: [{ source: temperature, title: 'Fridge: Temperature', when: 'above', limit: 8 }] }]);
   await until(() => output.includes('1 sensor ready'), 'the restart', 60);
-  const after = await sensors();
+  // The line above comes before the bridge listens on its port, so ask until it answers.
+  const after = await until(() => sensors().catch(() => undefined), 'the bridge answers after the restart', 30);
   check(after['Fridge too warm'] === 1, 'a restart keeps the state');
   check(Object.keys(after).length === 1, 'deleted sensors are gone');
   check(!/error|generated a warning/i.test(output.replaceAll(/\[debug\].*/g, '')), 'no errors in the log');
