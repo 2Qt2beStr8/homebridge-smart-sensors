@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file.
 
 - Settings page: the search also finds values that do not fit the template, and says so if none of your devices reports what the template needs.
 - Settings page: the search and "Show all values" start fresh for every sensor.
-- Settings page and guides: Apple Home may only show the room of a critical sensor, not its name.
+- Settings page and guides: a critical message of Apple Home only names the room, not the sensor. So give every critical sensor a room of its own.
 - Guides: how to use the values of a device that is already in Apple Home.
 
 ## 1.0.0-beta.1

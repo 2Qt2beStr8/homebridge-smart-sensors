@@ -164,10 +164,14 @@ You need a sensor for temperature and humidity inside and one outside. The value
 | Kind of message | In the Home app |
 | --- | --- |
 | Normal (contact sensor) | "Fridge too warm" was opened. |
-| Critical (leak sensor) | A critical alert, also when the iPhone is silent. Apple Home words it like a water leak: the overview says "Leak detected in" and the room. |
+| Critical (leak sensor) | A critical alert, also when the iPhone is silent. Apple Home words it like a water leak and only names the room, not the sensor. |
 | Occupancy sensor, motion sensor | For automations, or if you like these words better. |
 
-You choose the name, Apple Home chooses the words around it. For a critical message, the overview of the Home app only shows the room, not the name. So give this sensor a room that fits, for example "Fridge", and only use it for things that cannot wait. If you change the kind later, notifications and automations of this sensor have to be set up again.
+You choose the name, Apple Home chooses the words around it.
+
+**A critical message only names the room**, both in the notification and in the overview of the Home app. So give every critical sensor a room of its own in the Home app, for example "Fridge". Otherwise you cannot tell what it is about. Only use it for things that cannot wait.
+
+If you change the kind later, notifications and automations of this sensor have to be set up again.
 
 ## Matter devices
 
@@ -237,7 +241,7 @@ The settings page writes this for you. Example for `config.json`:
 | `The sensor does not work. Open it in the plugin settings.` | Something is missing in the settings of this sensor. The rest of the line says what. |
 | `the outlet reports 0 W` | Many outlets report very small loads as 0 W. Then the plugin cannot tell whether the appliance is running. |
 
-**The sensor turns on, but there is no notification?** Open the sensor in the Home app, then its settings, and turn on **Notifications**. The iPhone also has to allow notifications of the Home app. A home hub is needed.
+**The sensor turns on, but there is no notification?** Open the sensor in the Home app, then its settings, and turn on the notifications under **Status and Notifications**, on every iPhone that should get them. The iPhone also has to allow notifications of the Home app, and a home hub is needed. A notification only comes when the sensor changes from off to on. If you change a rule for a test, wait until the Home app shows the sensor as off, or create a new sensor with a time of 5 minutes.
 
 Still stuck? Turn on **Write more to the log** under **More settings** and [report a bug](https://github.com/2Qt2beStr8/homebridge-smart-sensors/issues/new?template=bug-report.yml), or tell us about a [value that is missing or wrong](https://github.com/2Qt2beStr8/homebridge-smart-sensors/issues/new?template=value-problem.yml).
 
@@ -255,7 +259,7 @@ Still stuck? Turn on **Write more to the log** under **More settings** and [repo
 | Automatic tests on Node.js 22, 24 and 26 | Yes |
 | Real Homebridge 2 with simulated devices: find values, turn sensors on and off, restart | Yes, automatically with every change |
 | Settings page in the real Homebridge UI: create, change and delete sensors | Yes, automatically with every change |
-| Real devices and the Home app | First test passed: a critical sensor turns on and appears in the Home app. More tests are running |
+| Real devices and the Home app | A critical sensor and its notification on the iPhone: yes. The other kinds: not yet |
 | Values of Matter devices | Not yet |
 
 Does it work for you? [Tell us what works](https://github.com/2Qt2beStr8/homebridge-smart-sensors/issues/new?template=sensor-works.yml).

@@ -132,10 +132,14 @@ Du brauchst je einen Sensor für Temperatur und Luftfeuchtigkeit innen und auße
 | Art der Meldung | In der Home-App |
 | --- | --- |
 | Normal (Kontaktsensor) | „Kühlschrank zu warm“ wurde geöffnet. |
-| Kritisch (Wassersensor) | Ein kritischer Hinweis, auch wenn das iPhone stumm ist. Apple Home formuliert ihn wie ein Wasserleck: In der Übersicht steht „Leck in“ und der Raum. |
+| Kritisch (Wassersensor) | Ein kritischer Hinweis, auch wenn das iPhone stumm ist. Apple Home schreibt nur „Leck entdeckt“ und den Raum, nicht den Namen des Sensors. |
 | Anwesenheitssensor, Bewegungssensor | Für Automationen, oder wenn dir diese Worte besser gefallen. |
 
-Den Namen bestimmst du, die Worte drumherum kommen von Apple Home. Bei einer kritischen Meldung zeigt die Übersicht der Home-App nur den Raum, nicht den Namen. Gib diesem Sensor deshalb einen passenden Raum, zum Beispiel „Kühlschrank“, und nimm die Art nur für Dinge, die nicht warten können. Änderst du später die Art, musst du Mitteilungen und Automationen dieses Sensors neu einrichten.
+Den Namen bestimmst du, die Worte drumherum kommen von Apple Home.
+
+**Eine kritische Meldung nennt nur den Raum**, in der Mitteilung und in der Übersicht der Home-App. Gib jedem kritischen Sensor deshalb in der Home-App einen eigenen Raum, zum Beispiel „Kühlschrank“. Sonst weißt du nicht, worum es geht. Nimm diese Art nur für Dinge, die nicht warten können.
+
+Änderst du später die Art, musst du Mitteilungen und Automationen dieses Sensors neu einrichten.
 
 ## Matter-Geräte
 
@@ -173,7 +177,7 @@ Beim nächsten Anlegen oder Bearbeiten eines Sensors stehen auch diese Geräte i
 | `The sensor does not work. Open it in the plugin settings.` | In den Einstellungen dieses Sensors fehlt etwas. Der Rest der Zeile sagt, was. |
 | `the outlet reports 0 W` | Viele Steckdosen melden sehr kleine Verbraucher als 0 W. Dann kann das Plugin nicht erkennen, ob das Gerät läuft. |
 
-**Der Sensor geht an, aber es kommt keine Mitteilung?** Öffne den Sensor in der Home-App, dann seine Einstellungen, und schalte **Mitteilungen** ein. Auch das iPhone muss Mitteilungen der Home-App erlauben. Dafür ist eine Steuerzentrale nötig.
+**Der Sensor geht an, aber es kommt keine Mitteilung?** Öffne den Sensor in der Home-App, dann seine Einstellungen, und schalte unter **Status und Mitteilungen** die Mitteilungen ein, auf jedem iPhone, das sie bekommen soll. Auch das iPhone muss Mitteilungen der Home-App erlauben, und eine Steuerzentrale ist nötig. Eine Mitteilung kommt nur, wenn der Sensor von aus auf an wechselt. Änderst du zum Testen eine Regel, warte, bis die Home-App den Sensor als aus zeigt, oder lege einen neuen Sensor mit einer Dauer von 5 Minuten an.
 
 Hilft das nicht, schalte unter **Weitere Einstellungen** die Option **Mehr ins Log schreiben** ein.
 
@@ -193,7 +197,7 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 | Automatische Tests mit Node.js 22, 24 und 26 | Ja |
 | Echte Homebridge 2 mit simulierten Geräten: Werte finden, Sensoren ein und aus, Neustart | Ja, automatisch bei jeder Änderung |
 | Einstellungsseite in der echten Homebridge-Oberfläche: Sensor anlegen, ändern, löschen | Ja, automatisch bei jeder Änderung |
-| Echte Geräte und die Home-App | Erster Test bestanden: Ein kritischer Sensor geht an und erscheint in der Home-App. Weitere Tests laufen |
+| Echte Geräte und die Home-App | Kritischer Sensor mit Mitteilung auf dem iPhone: ja. Die anderen Arten: noch nicht |
 | Werte von Matter-Geräten | Noch nicht |
 
 Läuft das Plugin bei dir? [Schreib uns, was funktioniert](https://github.com/2Qt2beStr8/homebridge-smart-sensors/issues/new?template=sensor-works.yml).
