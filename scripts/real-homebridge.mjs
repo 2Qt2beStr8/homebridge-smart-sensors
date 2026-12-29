@@ -3,10 +3,9 @@
  * Checks what the settings page finds, and whether the sensors turn on and off.
  */
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { createClient, listValues, readBridgeAccess, searchServices } from '../dist/values.js';
 
 const PIN = '031-45-154';
@@ -80,7 +79,9 @@ let child;
 function start(sensors) {
   writeFileSync(configFile, JSON.stringify(config(sensors)));
   output = '';
-  const homebridge = join(dirname(createRequire(import.meta.url).resolve('homebridge/package.json')), 'bin', 'homebridge.js');
+  const folder = join(root, 'node_modules', 'homebridge');
+  const { bin } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'));
+  const homebridge = join(folder, typeof bin === 'string' ? bin : bin.homebridge);
   child = spawn(process.execPath, [homebridge, '-U', storage, '-P', plugins, '--strict-plugin-resolution', '-I'], { stdio: ['ignore', 'pipe', 'pipe'] });
   for (const stream of [child.stdout, child.stderr]) {
     stream.on('data', chunk => {
@@ -91,6 +92,9 @@ function start(sensors) {
 }
 
 async function stop() {
+  if (!child || child.exitCode !== null) {
+    return;
+  }
   const ended = new Promise(done => child.once('exit', done));
   child.kill('SIGTERM');
   await ended;
