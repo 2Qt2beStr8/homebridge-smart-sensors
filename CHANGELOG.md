@@ -2,8 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 1.0.0
 
+First stable version. A critical sensor has been tested with a real device, up to the notification on iPhone and Apple Watch.
+
+- New template: device on or off, for example a light or an iron that is still on.
 - Settings page: the search also finds values that do not fit the template, and says so if none of your devices reports what the template needs.
 - Settings page: the search and "Show all values" start fresh for every sensor.
 - Settings page and guides: a critical message of Apple Home only names the room, not the sensor. So give every critical sensor a room of its own.

@@ -19,7 +19,7 @@
 Mit diesem Plugin für [Homebridge](https://homebridge.io) baust du dir **eigene Sensoren für Apple Home**, aus den Werten aller deiner Homebridge-Geräte: Der Kühlschrank wird zu warm. Ein Fenster ist seit 20 Minuten offen. Die Wäsche ist fertig. Eine Batterie ist schwach. Es ist kostenlos und Open Source.
 
 > [!NOTE]
-> Das ist eine Beta. Unter [Teststand](#teststand) steht, was bisher getestet ist.
+> Das ist die erste stabile Version. Unter [Teststand](#teststand) steht, was bisher getestet ist. Rückmeldungen sind sehr willkommen.
 
 <p align="center">
   <img src="how-it-works.de.svg" alt="Das Plugin läuft in Homebridge, liest die Werte deiner anderen Plugins und gibt neue Sensoren an die Home-App." width="640">
@@ -44,6 +44,7 @@ Apple Home schickt eine Mitteilung, wenn sich ein Sensor ändert. Einen Sensor f
 | --- | --- | --- |
 | **Zu warm oder zu kalt** | Eine Temperatur liegt eine Zeit lang über oder unter einem Grenzwert | Über 8 °C, 15 Minuten lang |
 | **Zu lange offen** | Ein Fenster, eine Tür oder eines von mehreren ist offen | 20 Minuten |
+| **Gerät an oder aus** | Ein Licht, eine Steckdose oder ein anderes Gerät ist noch an, oder es ist aus, obwohl es laufen soll | 60 Minuten lang an |
 | **Gerät fertig** | Waschmaschine, Trockner oder Spülmaschine ist fertig, erkannt an der Leistung der Steckdose | Grenzwert wird gelernt |
 | **Gerät steht** | Ein Gefrierschrank, eine Pumpe oder ein Server, der immer laufen soll, braucht keinen Strom | 180 Minuten |
 | **Batterie schwach** | Ein Sensor für die Batterien aller Geräte | 15 % oder weniger |
@@ -89,7 +90,7 @@ Empfohlen ist, das Plugin in einer eigenen [Child Bridge](https://github.com/hom
 
 ## Die Vorlagen
 
-### Zu warm oder zu kalt, zu lange offen, Luft verbraucht, eigene Regel
+### Zu warm oder zu kalt, zu lange offen, Gerät an oder aus, Luft verbraucht, eigene Regel
 
 Das ist alles dasselbe, nur mit anderen Voreinstellungen. Ein oder mehrere Werte müssen eine Zeit lang eine Bedingung erfüllen.
 
@@ -197,7 +198,7 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 | Automatische Tests mit Node.js 22, 24 und 26 | Ja |
 | Echte Homebridge 2 mit simulierten Geräten: Werte finden, Sensoren ein und aus, Neustart | Ja, automatisch bei jeder Änderung |
 | Einstellungsseite in der echten Homebridge-Oberfläche: Sensor anlegen, ändern, löschen | Ja, automatisch bei jeder Änderung |
-| Echte Geräte und die Home-App | Kritischer Sensor mit Mitteilung auf dem iPhone: ja. Die anderen Arten: noch nicht |
+| Echte Geräte und die Home-App | Kritischer Sensor mit Mitteilung auf iPhone und Apple Watch: ja. Die anderen Arten: noch nicht |
 | Werte von Matter-Geräten | Noch nicht |
 
 Läuft das Plugin bei dir? [Schreib uns, was funktioniert](https://github.com/2Qt2beStr8/homebridge-smart-sensors/issues/new?template=sensor-works.yml).

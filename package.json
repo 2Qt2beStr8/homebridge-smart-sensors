@@ -1,7 +1,7 @@
 {
   "name": "@2qt2bestr8/homebridge-smart-sensors",
   "displayName": "Smart Sensors",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0",
   "description": "Homebridge plugin that creates your own sensors for Apple Home from the values of all your Homebridge devices: limits, durations, AND/OR, appliance finished, low battery and more.",
   "license": "MIT",
   "author": "2Qt2beStr8",

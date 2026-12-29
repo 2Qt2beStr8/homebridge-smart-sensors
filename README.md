@@ -24,7 +24,7 @@
 </p>
 
 > [!NOTE]
-> This is a beta. See [Testing status](#testing-status) for what has been tested so far.
+> This is the first stable version. See [Testing status](#testing-status) for what has been tested so far. Your feedback is very welcome.
 
 ## Screenshots
 
@@ -43,6 +43,7 @@ Apple Home sends a notification when a sensor changes. But there is no sensor fo
 | --- | --- | --- |
 | **Too warm or too cold** | A temperature is above or below a limit for some time | Above 8 °C for 15 minutes |
 | **Open for too long** | A window, a door or one of several is open | 20 minutes |
+| **Device on or off** | A light, an outlet or another device is still on, or is off although it should run | On for 60 minutes |
 | **Appliance finished** | The washing machine, dryer or dishwasher is done, from the power of its outlet | Limit is learned |
 | **Appliance has stopped** | A freezer, pump or server that should always run needs no power | 180 minutes |
 | **Battery low** | One sensor for the batteries of all devices | 15 % or less |
@@ -121,7 +122,7 @@ It is a good idea to run the plugin as a [child bridge](https://github.com/homeb
 
 ## The templates
 
-### Too warm or too cold, open for too long, stale air, your own rule
+### Too warm or too cold, open for too long, device on or off, stale air, your own rule
 
 These are the same thing with different defaults. One or more values have to meet a condition for some time.
 
@@ -259,7 +260,7 @@ Still stuck? Turn on **Write more to the log** under **More settings** and [repo
 | Automatic tests on Node.js 22, 24 and 26 | Yes |
 | Real Homebridge 2 with simulated devices: find values, turn sensors on and off, restart | Yes, automatically with every change |
 | Settings page in the real Homebridge UI: create, change and delete sensors | Yes, automatically with every change |
-| Real devices and the Home app | A critical sensor and its notification on the iPhone: yes. The other kinds: not yet |
+| Real devices and the Home app | A critical sensor and its notification on iPhone and Apple Watch: yes. The other kinds: not yet |
 | Values of Matter devices | Not yet |
 
 Does it work for you? [Tell us what works](https://github.com/2Qt2beStr8/homebridge-smart-sensors/issues/new?template=sensor-works.yml).

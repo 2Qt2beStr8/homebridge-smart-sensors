@@ -91,6 +91,11 @@ try {
   await picture('3-search');
   await button('Cancel', 'Abbrechen').click();
   await button('New sensor', 'Neuer Sensor').click();
+  await button('Device on or off', 'Gerät an oder aus').click();
+  await frame.locator('.ss-item', { hasText: 'Washer' }).click({ timeout: 45_000 });
+  check(await frame.locator('#when-0').inputValue() === 'active', 'a device that is on can be chosen');
+  await button('Cancel', 'Abbrechen').click();
+  await button('New sensor', 'Neuer Sensor').click();
   await button('Too warm or too cold', 'Zu warm oder zu kalt').click();
   await frame.locator('.ss-item', { hasText: 'Fridge' }).click({ timeout: 45_000 });
   await picture('3-editor');

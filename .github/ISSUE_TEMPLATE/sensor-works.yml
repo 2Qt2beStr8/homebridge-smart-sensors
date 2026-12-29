@@ -17,6 +17,7 @@ body:
       options:
         - label: Too warm or too cold
         - label: Open for too long
+        - label: Device on or off
         - label: Appliance finished
         - label: Appliance has stopped
         - label: Battery low

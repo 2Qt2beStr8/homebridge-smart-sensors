@@ -9,11 +9,11 @@ Hier steht, wohin sich Smart Sensors für Homebridge entwickeln soll. Die Reihen
 | Thema | Stand | Worum es geht |
 | --- | --- | --- |
 | **Eigene Regeln** | Fertig | Grenzwerte, Dauer, UND und ODER mit den Werten aller Homebridge-Plugins. |
-| **Vorlagen** | Fertig | Zu warm oder zu kalt, zu lange offen, Gerät fertig, Gerät steht, Batterie schwach, Lüften lohnt sich, Luft verbraucht. |
+| **Vorlagen** | Fertig | Zu warm oder zu kalt, zu lange offen, Gerät an oder aus, Gerät fertig, Gerät steht, Batterie schwach, Lüften lohnt sich, Luft verbraucht. |
 | **Einstellungsseite** | Fertig | Auf Deutsch und Englisch, für das Handy gemacht. |
 | **Matter-Werte** | Fertig | Zum Beispiel die Leistung einer Steckdose. |
-| **Tests mit echten Geräten** | Offen | Auch in der Home-App. |
-| **Stabile Version 1.0.0** | Offen | Wenn die Tests mit echten Geräten bestanden sind. |
+| **Stabile Version 1.0.0** | Fertig | Die erste Version für alle. |
+| **Mehr Tests mit echten Geräten** | Läuft | Auch in der Home-App. Was noch fehlt, steht im [Teststand](../README.de.md#teststand). |
 
 ## Ideen für später
 

@@ -208,7 +208,7 @@
   const valueOf = source => found?.values.find(value => value.source === source);
 
   /** For these, the name of the device says it all: "Window open" instead of "Window: Contact Sensor State open". */
-  const CLEAR_TYPES = new Set(['On', 'ContactSensorState', 'CurrentDoorState', 'LockCurrentState', 'MotionDetected', 'OccupancyDetected', 'LeakDetected', 'SmokeDetected']);
+  const CLEAR_TYPES = new Set(['On', 'Active', 'ContactSensorState', 'CurrentDoorState', 'LockCurrentState', 'MotionDetected', 'OccupancyDetected', 'LeakDetected', 'SmokeDetected']);
   const titleOf = value => CLEAR_TYPES.has(value.type) ? value.device : `${value.device}: ${valueName(value.value)}`;
 
   const isPower = value => value.type === 'Consumption';
@@ -216,6 +216,7 @@
     temperature: value => value.type === 'CurrentTemperature',
     humidity: value => value.type === 'CurrentRelativeHumidity',
     door: value => ['ContactSensorState', 'CurrentDoorState'].includes(value.type),
+    onOff: value => ['On', 'Active'].includes(value.type),
     carbonDioxide: value => value.type === 'CarbonDioxideLevel',
     power: isPower,
   };
@@ -224,6 +225,7 @@
     temperature: tr('a temperature', 'eine Temperatur'),
     humidity: tr('a humidity', 'eine Luftfeuchtigkeit'),
     door: tr('the state of a window or door', 'den Zustand eines Fensters oder einer Tür'),
+    onOff: tr('whether it is on or off', 'den Zustand „an oder aus“'),
     carbonDioxide: tr('a CO2 value', 'einen CO2-Wert'),
     power: tr('a power in watts', 'eine Leistung in Watt'),
   })[Object.keys(FILTERS).find(key => FILTERS[key] === filter)];
@@ -249,6 +251,11 @@
       icon: '<path d="M4 3h16v18H4zM12 3v18M4 12h8"/><path d="M15 12h2"/>', filter: 'door',
       title: tr('Open for too long', 'Zu lange offen'), text: tr('Window, door, garage', 'Fenster, Tür, Garage'),
       sensor: { name: tr('Window open too long', 'Fenster zu lange offen'), kind: 'rule', match: 'any', conditions: [condition('active')], minutes: 20 },
+    },
+    {
+      icon: '<path d="M12 3v8M7 6.300a8 8 0 1 0 10 0"/>', filter: 'onOff',
+      title: tr('Device on or off', 'Gerät an oder aus'), text: tr('Light, outlet, iron, TV', 'Licht, Steckdose, Bügeleisen, Fernseher'),
+      sensor: { name: tr('Device still on', 'Gerät noch an'), kind: 'rule', match: 'any', conditions: [{ ...condition('active'), type: 'On' }], minutes: 60 },
     },
     {
       icon: '<rect x="4" y="3" width="16" height="18" rx="2.500"/><circle cx="12" cy="13.500" r="4.200"/><path d="M8 6.500h2"/>', filter: 'power',
@@ -552,7 +559,14 @@
       }, true),
       element('div', { className: 'ss-label' }, tr('Condition', 'Bedingung')),
       element('div', { className: 'ss-row' },
-        element('div', { className: 'ss-grow' }, select(`when-${index}`, options, item.when, value => { item.when = value; }, tr('Condition', 'Bedingung'))),
+        element('div', { className: 'ss-grow' }, select(`when-${index}`, options, item.when, value => {
+          item.when = value;
+          // "Device still on" would be wrong for a sensor that reports a device that is off.
+          if (filterName === 'onOff' && draft.name === suggestedName) {
+            draft.name = suggestedName = freeName(value === 'active' ? tr('Device still on', 'Gerät noch an') : tr('Device is off', 'Gerät ist aus'));
+            render();
+          }
+        }, tr('Condition', 'Bedingung'))),
         ...isNumber ? [
           element('input', { className: 'form-control ss-number', type: 'text', inputmode: 'text', autocomplete: 'off', 'aria-label': tr('Limit', 'Grenzwert'), value: item.typed ?? (limit === undefined ? '' : show(toShown(limit, item.unit))), on: { input: event => { item.typed = event.target.value; } } }),
           element('span', { className: 'ss-unit' }, unitText(item)),

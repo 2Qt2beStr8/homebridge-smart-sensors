@@ -17,6 +17,7 @@ body:
       options:
         - Too warm or too cold
         - Open for too long
+        - Device on or off
         - Appliance finished
         - Appliance has stopped
         - Battery low
