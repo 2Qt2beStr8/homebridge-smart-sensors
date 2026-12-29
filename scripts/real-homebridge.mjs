@@ -4,6 +4,7 @@
  * With "main", the plugin runs in the main bridge instead of its own child bridge.
  */
 import { spawn } from 'node:child_process';
+import { connect } from 'node:net';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -87,6 +88,31 @@ async function sensors() {
   }));
 }
 
+/**
+ * Listens to a sensor like a home hub does. A hub only sends a notification if the bridge tells it about the change by itself.
+ */
+async function listen(name) {
+  const port = inMain ? MAIN_PORT : CHILD_PORT;
+  const response = await fetch(`http://127.0.0.1:${port}/accessories`, { headers: { Authorization: PIN } });
+  const { accessories } = await response.json();
+  const accessory = accessories.find(({ services }) => services[0].characteristics.some(({ value }) => value === name));
+  const { iid } = accessory.services.flatMap(({ characteristics }) => characteristics).find(({ type }) => /^(6A|70|71|22)$/.test(type.replace(/^0+|-.*$/g, '')));
+  const events = [];
+  const socket = connect(port, '127.0.0.1');
+  let received = '';
+  socket.on('data', chunk => {
+    received += chunk;
+    events.length = 0;
+    for (const [, body] of received.matchAll(/EVENT\/1\.0 200[^{]*({.*?]})/gs)) {
+      events.push(...JSON.parse(body).characteristics.filter(item => item.aid === accessory.aid && item.iid === iid).map(({ value }) => Number(value)));
+    }
+  });
+  const body = JSON.stringify({ characteristics: [{ aid: accessory.aid, iid, ev: true }] });
+  socket.write(`PUT /characteristics HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nAuthorization: ${PIN}\r\nContent-Type: application/hap+json\r\nContent-Length: ${body.length}\r\n\r\n${body}`);
+  await until(() => received.includes(' 204 '), 'the bridge accepts the listener', 10);
+  return { events, close: () => socket.destroy() };
+}
+
 function check(condition, message) {
   if (!condition) {
     throw new Error(message);
@@ -132,11 +158,17 @@ try {
   const again = await searchServices(createClient(access, quiet), access.usernames.length);
   check(again.found === bridges && listValues(again.services).length === values.length, 'the own sensors are not in the list');
   await until(() => output.includes('Laundry is done: the appliance is running'), 'the washer is recognised', 30);
+  const hub = await listen('Fridge and window');
   writeFileSync(temperatureFile, '4');
   await until(async () => (await sensors())['Fridge and window'] === 0, 'the sensors turn off', 20);
   check((await sensors())['Fridge too warm'] === 0, 'the sensors turn off again');
   writeFileSync(temperatureFile, '9');
   await until(async () => (await sensors())['Fridge too warm'] === 1, 'the sensor turns on again', 20);
+  await until(async () => (await sensors())['Fridge and window'] === 1, 'the leak sensor turns on again', 30);
+  await wait(1_000);
+  hub.close();
+  console.log('A home hub was told:', hub.events);
+  check(hub.events.join() === '0,1', 'a home hub is told about every change at once');
   await stop();
 
   start([{ id: 'a', name: 'Fridge too warm', kind: 'rule', show: 'contact', minutes: 0, conditions: [{ source: temperature, title: 'Fridge: Temperature', when: 'above', limit: 8 }] }]);
