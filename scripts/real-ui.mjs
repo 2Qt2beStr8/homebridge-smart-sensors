@@ -66,7 +66,7 @@ try {
   await picture('1-plugins');
   const card = page.locator('app-plugin-card', { hasText: /smart sensors/i }).first();
   await card.locator('.dropdown-toggle').click();
-  await card.locator('.dropdown-item').first().click();
+  await page.locator('.dropdown-item').filter({ has: page.locator('.fa-sliders') }).locator('visible=true').first().click();
   const frame = page.frameLocator('iframe');
   const button = (en, de) => frame.getByRole('button', { name: tr(en, de) });
   const save = page.getByRole('button', { name: tr('Save', 'Speichern') });
@@ -115,7 +115,7 @@ try {
   // Open it again: change one sensor and delete the other one.
   await page.goto('http://127.0.0.1:8581/plugins');
   await card.locator('.dropdown-toggle').click();
-  await card.locator('.dropdown-item').filter({ has: page.locator('.fa-sliders') }).click();
+  await page.locator('.dropdown-item').filter({ has: page.locator('.fa-sliders') }).locator('visible=true').first().click();
   await button('Edit', 'Bearbeiten').first().click();
   await frame.locator('#name').fill('Cold');
   await button('Apply', 'Übernehmen').click();
