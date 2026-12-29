@@ -8,6 +8,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { readSettings } from '../dist/config.js';
 import { writeTestHome } from './test-home.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -64,11 +65,67 @@ try {
   await page.getByText(/smart sensors/i).first().waitFor({ timeout: 60_000 });
   await picture('1-plugins');
   const card = page.locator('app-plugin-card', { hasText: /smart sensors/i }).first();
-  console.log((await card.innerHTML()).replaceAll(/<!--.*?-->/gs, ''));
-  await card.locator('button, a, [role=button]').first().click();
-  await wait(2_000);
-  await picture('2-menu');
-  console.log(await page.locator('body').innerText());
+  await card.locator('.dropdown-toggle').click();
+  await card.locator('.dropdown-item').first().click();
+  const frame = page.frameLocator('iframe');
+  const button = (en, de) => frame.getByRole('button', { name: tr(en, de) });
+  const save = page.getByRole('button', { name: tr('Save', 'Speichern') });
+  /** The names of colors and sizes come from the web interface of Homebridge, so they can only be checked here. */
+  const readable = async () => frame.locator('#app').evaluate(app => {
+    const wide = [...app.querySelectorAll('*')].filter(item => item.getBoundingClientRect().right > innerWidth + 1).map(item => item.className);
+    const small = [...app.querySelectorAll('button, input:not([type=checkbox]), select, summary')].filter(item => item.getBoundingClientRect().height < 40).map(item => `${item.tagName} ${item.textContent}`);
+    return [...wide.map(item => `too wide: ${item}`), ...small.map(item => `too small: ${item}`)];
+  });
+  const check = (condition, message) => {
+    if (!condition) throw new Error(message);
+    console.log(`✓ ${message}`);
+  };
+
+  await button('New sensor', 'Neuer Sensor').click();
+  await picture('2-templates');
+  check((await readable()).length === 0, 'the templates fit on a phone');
+  await button('Too warm or too cold', 'Zu warm oder zu kalt').click();
+  await frame.locator('.ss-item', { hasText: 'Fridge' }).click({ timeout: 45_000 });
+  await picture('3-editor');
+  console.log(await frame.locator('#app').innerText(), await readable());
+  check((await readable()).length === 0, 'the editor fits on a phone');
+  check(await frame.getByText(tr('Now: 9°C', 'Gerade: 9°C')).isVisible(), 'the value of the other plugin is shown');
+  console.log('Save while editing:', await save.isDisabled());
+  await frame.getByLabel(tr('Limit', 'Grenzwert')).fill('7,5');
+  await button('Apply', 'Übernehmen').click();
+  await button('New sensor', 'Neuer Sensor').click();
+  await button('Battery low', 'Batterie schwach').click();
+  await frame.getByText('Window (8 %)').waitFor({ timeout: 45_000 });
+  await picture('4-battery');
+  await button('Apply', 'Übernehmen').click();
+  await frame.getByText(tr('Matter devices', 'Matter-Geräte'), { exact: true }).click();
+  await picture('5-list');
+  console.log(await frame.locator('#app').innerText(), await readable());
+  check((await readable()).length === 0, 'the list fits on a phone');
+  check(!await save.isDisabled(), 'the settings can be saved');
+  await save.click();
+  await wait(3_000);
+  await picture('6-saved');
+  const saved = JSON.parse(readFileSync(configFile, 'utf8')).platforms.find(item => item.platform === 'SmartSensors');
+  check(saved?.sensors.length === 2, 'both sensors are saved');
+  check(saved.sensors[0].conditions[0].limit === 7.5 && saved.sensors[0].name === tr('Fridge too warm', 'Kühlschrank zu warm'), 'the settings are complete');
+  check(readSettings(saved).problems.length === 0, 'the plugin can read them');
+  check(problems.length === 0, 'no errors on the page');
+
+  // Open it again: change one sensor and delete the other one.
+  await page.goto('http://127.0.0.1:8581/plugins');
+  await card.locator('.dropdown-toggle').click();
+  await card.locator('.dropdown-item').filter({ has: page.locator('.fa-sliders') }).click();
+  await button('Edit', 'Bearbeiten').first().click();
+  await frame.locator('#name').fill('Cold');
+  await button('Apply', 'Übernehmen').click();
+  await button('Delete', 'Löschen').nth(1).click();
+  await button('Yes, delete', 'Ja, löschen').click();
+  await save.click();
+  await wait(3_000);
+  const changed = JSON.parse(readFileSync(configFile, 'utf8')).platforms.filter(item => item.platform === 'SmartSensors');
+  check(changed.length === 1 && changed[0].sensors.length === 1, 'the deleted sensor is gone');
+  check(changed[0].sensors[0].name === 'Cold' && changed[0].sensors[0].id === saved.sensors[0].id, 'a new name keeps the ID');
 } catch (error) {
   console.error(`✗ ${error.message}`);
   await picture('error').catch(() => undefined);
