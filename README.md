@@ -243,7 +243,7 @@ Still stuck? Turn on **Write more to the log** under **More settings** and [repo
 
 ## Known limitations
 
-- Devices that are connected to Apple Home directly, not through Homebridge, cannot be read.
+- Devices that are connected to Apple Home directly, not through Homebridge, cannot be read. If there is a Homebridge plugin for such a device, install it as a child bridge and do not add this bridge to the Home app. Its values can be read anyway, and the device does not appear twice.
 - The words of a notification come from Apple Home. Only the name can be chosen.
 - Values of Matter devices are not available while the web interface of Homebridge uses HTTPS.
 - A few plugins use value types of their own that are not generally known. They do not appear in the list.

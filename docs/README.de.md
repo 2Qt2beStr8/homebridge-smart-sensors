@@ -152,7 +152,7 @@ Beim nächsten Anlegen oder Bearbeiten eines Sensors stehen auch diese Geräte i
 - **Unbekannte Werte:** Fehlt ein Wert, zum Beispiel weil seine Bridge neu startet, behält der Sensor seinen Zustand.
 - **Du nutzt auch [Tuya Auto](https://github.com/2Qt2beStr8/homebridge-tuya-auto)?** Das kann schon melden, wenn ein Gerät fertig ist oder steht. Nimm eines von beiden, sonst kommt die Meldung doppelt.
 - **Namen:** Ein Sensor behält Raum und Automationen, wenn du seinen Namen oder seine Regel änderst.
-- **Geräte, die direkt in Apple Home sind**, also nicht über Homebridge laufen, kann das Plugin nicht lesen.
+- **Geräte, die direkt in Apple Home sind**, also nicht über Homebridge laufen, kann das Plugin nicht lesen. Gibt es für so ein Gerät ein Homebridge-Plugin, installiere es als Child Bridge und füge diese Bridge nicht zur Home-App hinzu. Die Werte lassen sich trotzdem lesen, und das Gerät erscheint nicht doppelt.
 - **Matter-Geräte und HTTPS:** Läuft die Homebridge-Oberfläche über HTTPS, sind die Werte von Matter-Geräten nicht verfügbar.
 - **Eigene Werttypen:** Einzelne Plugins benutzen Werte, die nicht allgemein bekannt sind. Sie erscheinen nicht in der Liste.
 
