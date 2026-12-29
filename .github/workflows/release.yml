@@ -1,0 +1,37 @@
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - run: npm install --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=2000
+      - run: npm run lint
+      - run: npm test
+      - name: Stage package for approval
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "The release tag $GITHUB_REF_NAME does not match version $VERSION in package.json."
+            exit 1
+          fi
+          # Until there is a stable version on npm, every beta is tagged as latest.
+          # Otherwise Homebridge would go on offering the first beta.
+          LATEST=$(npm view "$(node -p "require('./package.json').name")" dist-tags.latest 2>/dev/null || true)
+          case "$VERSION" in
+            *-*) case "$LATEST" in ''|*-*) TAG=latest ;; *) TAG=beta ;; esac ;;
+            *) TAG=latest ;;
+          esac
+          echo "Version $VERSION, tag $TAG"
+          npm stage publish --ignore-scripts --tag "$TAG"

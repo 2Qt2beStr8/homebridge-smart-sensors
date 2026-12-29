@@ -1,0 +1,369 @@
+{
+  "pluginAlias": "SmartSensors",
+  "pluginType": "platform",
+  "singular": true,
+  "customUi": true,
+  "headerDisplay": "Create your own sensors for Apple Home from the values of all your Homebridge devices.",
+  "footerDisplay": "[Guide](https://github.com/2Qt2beStr8/homebridge-smart-sensors#readme) · [Open an issue](https://github.com/2Qt2beStr8/homebridge-smart-sensors/issues/new/choose)",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "Smart Sensors"
+      },
+      "sensors": {
+        "title": "Sensors",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "title": "ID",
+              "type": "string",
+              "description": "Stays the same when the sensor gets a new name."
+            },
+            "name": {
+              "title": "Name in the Home app",
+              "type": "string"
+            },
+            "kind": {
+              "title": "Kind",
+              "type": "string",
+              "default": "rule",
+              "oneOf": [
+                {
+                  "title": "Own rule",
+                  "enum": [
+                    "rule"
+                  ]
+                },
+                {
+                  "title": "Appliance finished",
+                  "enum": [
+                    "finished"
+                  ]
+                },
+                {
+                  "title": "Appliance stopped",
+                  "enum": [
+                    "stopped"
+                  ]
+                },
+                {
+                  "title": "Low battery",
+                  "enum": [
+                    "battery"
+                  ]
+                },
+                {
+                  "title": "Ventilation",
+                  "enum": [
+                    "ventilation"
+                  ]
+                }
+              ]
+            },
+            "show": {
+              "title": "Kind of sensor in the Home app",
+              "type": "string",
+              "default": "contact",
+              "oneOf": [
+                {
+                  "title": "Contact sensor",
+                  "enum": [
+                    "contact"
+                  ]
+                },
+                {
+                  "title": "Leak sensor (critical alert)",
+                  "enum": [
+                    "leak"
+                  ]
+                },
+                {
+                  "title": "Occupancy sensor",
+                  "enum": [
+                    "occupancy"
+                  ]
+                },
+                {
+                  "title": "Motion sensor",
+                  "enum": [
+                    "motion"
+                  ]
+                }
+              ]
+            },
+            "match": {
+              "title": "Several conditions",
+              "type": "string",
+              "default": "all",
+              "oneOf": [
+                {
+                  "title": "All of them (AND)",
+                  "enum": [
+                    "all"
+                  ]
+                },
+                {
+                  "title": "Any of them (OR)",
+                  "enum": [
+                    "any"
+                  ]
+                }
+              ]
+            },
+            "conditions": {
+              "title": "Conditions",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "title": "Technical name of the value",
+                    "type": "string"
+                  },
+                  "title": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "when": {
+                    "title": "When",
+                    "type": "string",
+                    "oneOf": [
+                      {
+                        "title": "Active",
+                        "enum": [
+                          "active"
+                        ]
+                      },
+                      {
+                        "title": "Not active",
+                        "enum": [
+                          "inactive"
+                        ]
+                      },
+                      {
+                        "title": "Above",
+                        "enum": [
+                          "above"
+                        ]
+                      },
+                      {
+                        "title": "Below",
+                        "enum": [
+                          "below"
+                        ]
+                      }
+                    ]
+                  },
+                  "limit": {
+                    "title": "Limit",
+                    "type": "number",
+                    "description": "Temperatures always in degrees Celsius."
+                  },
+                  "margin": {
+                    "title": "Margin",
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "So far the value has to come back until the condition is over."
+                  },
+                  "type": {
+                    "title": "HomeKit type of the value",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "title": "Unit of the value",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "power": {
+              "title": "Power of the appliance",
+              "type": "object",
+              "properties": {
+                "source": {
+                  "title": "Technical name of the value",
+                  "type": "string"
+                },
+                "title": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "type": {
+                  "title": "HomeKit type of the value",
+                  "type": "string"
+                },
+                "unit": {
+                  "title": "Unit of the value",
+                  "type": "string"
+                }
+              }
+            },
+            "watts": {
+              "title": "Running from (watts)",
+              "type": "number",
+              "description": "Empty: the plugin learns it."
+            },
+            "insideTemperature": {
+              "title": "Temperature inside",
+              "type": "object",
+              "properties": {
+                "source": {
+                  "title": "Technical name of the value",
+                  "type": "string"
+                },
+                "title": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "type": {
+                  "title": "HomeKit type of the value",
+                  "type": "string"
+                },
+                "unit": {
+                  "title": "Unit of the value",
+                  "type": "string"
+                }
+              }
+            },
+            "insideHumidity": {
+              "title": "Humidity inside",
+              "type": "object",
+              "properties": {
+                "source": {
+                  "title": "Technical name of the value",
+                  "type": "string"
+                },
+                "title": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "type": {
+                  "title": "HomeKit type of the value",
+                  "type": "string"
+                },
+                "unit": {
+                  "title": "Unit of the value",
+                  "type": "string"
+                }
+              }
+            },
+            "outsideTemperature": {
+              "title": "Temperature outside",
+              "type": "object",
+              "properties": {
+                "source": {
+                  "title": "Technical name of the value",
+                  "type": "string"
+                },
+                "title": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "type": {
+                  "title": "HomeKit type of the value",
+                  "type": "string"
+                },
+                "unit": {
+                  "title": "Unit of the value",
+                  "type": "string"
+                }
+              }
+            },
+            "outsideHumidity": {
+              "title": "Humidity outside",
+              "type": "object",
+              "properties": {
+                "source": {
+                  "title": "Technical name of the value",
+                  "type": "string"
+                },
+                "title": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "type": {
+                  "title": "HomeKit type of the value",
+                  "type": "string"
+                },
+                "unit": {
+                  "title": "Unit of the value",
+                  "type": "string"
+                }
+              }
+            },
+            "humidity": {
+              "title": "Humidity inside from (percent)",
+              "type": "number"
+            },
+            "difference": {
+              "title": "Difference (g/m³ of water)",
+              "type": "number"
+            },
+            "limit": {
+              "title": "Battery limit (percent)",
+              "type": "number"
+            },
+            "exclude": {
+              "title": "Batteries that are left out",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "minutes": {
+              "title": "Minutes",
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "temperatureUnit": {
+        "title": "Temperature unit",
+        "type": "string",
+        "default": "celsius",
+        "oneOf": [
+          {
+            "title": "Celsius",
+            "enum": [
+              "celsius"
+            ]
+          },
+          {
+            "title": "Fahrenheit",
+            "enum": [
+              "fahrenheit"
+            ]
+          }
+        ]
+      },
+      "homebridgeLogin": {
+        "title": "Matter devices",
+        "type": "object",
+        "properties": {
+          "username": {
+            "title": "Homebridge user name",
+            "type": "string"
+          },
+          "password": {
+            "title": "Homebridge password",
+            "type": "string",
+            "x-schema-form": {
+              "type": "password"
+            }
+          }
+        }
+      },
+      "debug": {
+        "title": "Debug logging",
+        "type": "boolean",
+        "default": false
+      }
+    }
+  }
+}

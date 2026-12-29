@@ -1,0 +1,76 @@
+{
+  "name": "@2qt2bestr8/homebridge-smart-sensors",
+  "displayName": "Smart Sensors",
+  "version": "1.0.0-beta.1",
+  "description": "Homebridge plugin that creates your own sensors for Apple Home from the values of all your Homebridge devices: limits, durations, AND/OR, appliance finished, low battery and more.",
+  "license": "MIT",
+  "author": "2Qt2beStr8",
+  "type": "module",
+  "main": "dist/index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/2Qt2beStr8/homebridge-smart-sensors.git"
+  },
+  "bugs": {
+    "url": "https://github.com/2Qt2beStr8/homebridge-smart-sensors/issues"
+  },
+  "homepage": "https://github.com/2Qt2beStr8/homebridge-smart-sensors#readme",
+  "funding": {
+    "type": "paypal",
+    "url": "https://www.paypal.me/2Qt2beStr8"
+  },
+  "keywords": [
+    "homebridge-plugin",
+    "supports-hap",
+    "homekit",
+    "apple-home",
+    "sensor",
+    "sensors",
+    "virtual-sensor",
+    "automation",
+    "rules",
+    "notifications",
+    "threshold",
+    "battery",
+    "washing-machine",
+    "humidity"
+  ],
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || ^26.0.0",
+    "homebridge": "^1.8.0 || ^2.0.0"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.js",
+    "!dist/testing",
+    "config.schema.json",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+    "homebridge-ui"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "lint": "eslint src --max-warnings=0",
+    "test": "npm run build && node --test \"dist/**/*.test.js\"",
+    "test:homebridge": "npm run build && node scripts/real-homebridge.mjs",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run lint && npm run build"
+  },
+  "dependencies": {
+    "@homebridge/hap-client": "^5.5.0",
+    "@homebridge/plugin-ui-utils": "^2.3.1"
+  },
+  "devDependencies": {
+    "@homebridge/hap-nodejs": "^2.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.15.0",
+    "homebridge": "^2.5.1",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.73.0"
+  }
+}

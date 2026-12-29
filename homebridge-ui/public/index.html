@@ -1,0 +1,707 @@
+<style>
+  #app { --line: color-mix(in srgb, currentColor 22%, transparent); --soft: color-mix(in srgb, currentColor 6%, transparent); font-size: 1rem; line-height: 1.45; }
+  #app h2 { font-size: 1.3rem; font-weight: 700; margin: 0 0 .35rem; }
+  #app h3 { font-size: 1rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+  #app p { margin: 0 0 .75rem; }
+  #app .btn { min-height: 2.75rem; margin: 0; white-space: normal; overflow-wrap: anywhere; }
+  #app input, #app select { font-size: 16px; min-height: 2.75rem; }
+  .ss-card { border: 1px solid var(--line); border-radius: .75rem; padding: .9rem; margin: 0 0 .75rem; }
+  .ss-soft { background: var(--soft); }
+  .ss-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .ss-row.ss-end { margin-top: .75rem; }
+  .ss-grow { flex: 1 1 8rem; min-width: 0; }
+  .ss-field { margin: 0 0 1.1rem; }
+  .ss-field > label:not(.ss-check), .ss-label { display: block; font-weight: 600; margin: 0 0 .3rem; }
+  .ss-help { font-size: .9rem; margin: .3rem 0 0; }
+  .ss-unit { min-width: 2.5rem; }
+  .ss-number { width: 7rem !important; flex: none; }
+  .ss-template { display: flex; gap: .85rem; align-items: center; width: 100%; text-align: left; color: inherit; background: none; font: inherit; min-height: 4rem; cursor: pointer; }
+  .ss-template:hover, .ss-template:focus-visible { background: var(--soft); }
+  .ss-template svg { width: 2rem; height: 2rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .ss-template strong, .ss-template span { display: block; }
+  .ss-list { max-height: 24rem; overflow-y: auto; border: 1px solid var(--line); border-radius: .5rem; margin-top: .5rem; }
+  .ss-item { display: block; width: 100%; text-align: left; padding: .6rem .75rem; border: 0; border-top: 1px solid var(--line); color: inherit; background: none; font: inherit; min-height: 2.75rem; overflow-wrap: anywhere; cursor: pointer; }
+  .ss-item:first-child { border-top: 0; }
+  .ss-item:hover, .ss-item:focus-visible { background: var(--soft); }
+  .ss-item strong { display: block; }
+  .ss-check { display: flex; gap: .6rem; align-items: center; min-height: 2.75rem; cursor: pointer; margin: 0; }
+  .ss-check input { width: 1.35rem; height: 1.35rem; min-height: 0 !important; flex: none; margin: 0; }
+  .ss-note { border-left: 4px solid currentColor; padding: .5rem .75rem; margin: 0 0 1rem; background: var(--soft); overflow-wrap: anywhere; }
+  .ss-note:empty { display: none; }
+  .ss-word { text-align: center; font-weight: 700; margin: -.1rem 0 .65rem; }
+  #app details { border-top: 1px solid var(--line); }
+  #app summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; padding: .7rem 0; }
+</style>
+
+<div id="app"><p role="status">Loading…</p></div>
+
+<script>
+(() => {
+  const PLATFORM = 'SmartSensors';
+  /** More rows make the page slow on a phone. The search finds the rest. */
+  const MAX_ROWS = 80;
+  const app = document.getElementById('app');
+
+  /** German if the web interface of Homebridge is shown in German, English for every other language. */
+  let german = false;
+  const tr = (english, deutsch) => german ? deutsch : english;
+
+  /** Settings of this plugin. */
+  let block = {};
+  let otherBlocks = [];
+  /** Names of the states of every type, for example open and closed. */
+  let stateNames = {};
+  /** All values of all plugins. Undefined until they have been read. */
+  let found;
+  let loading;
+  let loadError = '';
+  /** The message at the top of the list. */
+  let message = '';
+  let view = 'list';
+  /** The sensor that is being edited, and its place in the list. Undefined for a new one. */
+  let draft;
+  let draftIndex;
+  let problem = '';
+  let deleting;
+
+  // ---- Texts ----
+
+  /** The names of the values come from Homebridge and are always English. */
+  const VALUE_NAMES = {
+    'On': 'An', 'Brightness': 'Helligkeit', 'Hue': 'Farbton', 'Saturation': 'Sättigung', 'Color Temperature': 'Farbtemperatur',
+    'Current Temperature': 'Temperatur', 'Temperature': 'Temperatur', 'Target Temperature': 'Zieltemperatur', 'Current Relative Humidity': 'Luftfeuchtigkeit', 'Humidity': 'Luftfeuchtigkeit',
+    'Target Relative Humidity': 'Ziel-Luftfeuchtigkeit', 'Current Ambient Light Level': 'Umgebungshelligkeit', 'Light level': 'Umgebungshelligkeit',
+    'Motion Detected': 'Bewegung', 'Occupancy Detected': 'Anwesenheit', 'Occupancy': 'Anwesenheit', 'Contact Sensor State': 'Kontaktsensor', 'Contact': 'Kontakt',
+    'Leak Detected': 'Wasserleck', 'Leak': 'Wasserleck', 'Smoke Detected': 'Rauch', 'Smoke': 'Rauch', 'Rain': 'Regen', 'State': 'Status', 'Mode': 'Modus',
+    'Carbon Monoxide Detected': 'Kohlenmonoxid', 'Carbon monoxide': 'Kohlenmonoxid', 'Carbon Monoxide Level': 'Kohlenmonoxid-Wert', 'Carbon monoxide level': 'Kohlenmonoxid-Wert',
+    'Carbon Dioxide Detected': 'CO2-Alarm', 'Carbon Dioxide Level': 'CO2-Wert', 'Carbon dioxide': 'CO2-Wert',
+    'Battery Level': 'Batteriestand', 'Battery': 'Batteriestand', 'Status Low Battery': 'Batterie schwach', 'Battery low': 'Batterie schwach', 'Charging State': 'Ladezustand',
+    'Air Quality': 'Luftqualität', 'Air quality': 'Luftqualität', 'Air Pressure': 'Luftdruck', 'Air pressure': 'Luftdruck',
+    'PM2.5 Density': 'Feinstaub PM2.5', 'Fine dust PM2.5': 'Feinstaub PM2.5', 'PM10 Density': 'Feinstaub PM10', 'Fine dust PM10': 'Feinstaub PM10', 'VOC Density': 'VOC',
+    'Active': 'Aktiv', 'In Use': 'In Benutzung', 'Outlet In Use': 'Steckdose in Benutzung', 'Remaining Duration': 'Restdauer',
+    'Lock Current State': 'Schloss', 'Lock Target State': 'Schloss (Ziel)', 'Lock': 'Schloss', 'Current Door State': 'Tor', 'Target Door State': 'Tor (Ziel)', 'Obstruction Detected': 'Hindernis',
+    'Current Position': 'Position', 'Target Position': 'Zielposition', 'Position State': 'Bewegungsrichtung', 'Rotation Speed': 'Drehzahl', 'Fan speed': 'Lüfterstufe',
+    'Current Heating Cooling State': 'Heizen/Kühlen', 'Target Heating Cooling State': 'Heizen/Kühlen (Ziel)', 'Heating Threshold Temperature': 'Heizschwelle', 'Cooling Threshold Temperature': 'Kühlschwelle',
+    'Heating target': 'Heizziel', 'Cooling target': 'Kühlziel', 'Volume': 'Lautstärke', 'Mute': 'Stumm', 'Water Level': 'Wasserstand', 'Filter Life Level': 'Filter-Restlaufzeit',
+    'Consumption': 'Leistung', 'Current Consumption': 'Leistung', 'Power': 'Leistung', 'Total Consumption': 'Verbrauch', 'Energy': 'Verbrauch', 'Voltage': 'Spannung', 'Electric Current': 'Stromstärke', 'Current': 'Stromstärke',
+  };
+  const valueName = name => german && Object.hasOwn(VALUE_NAMES, name) ? VALUE_NAMES[name] : name;
+
+  /** Messages of the plugin. An unknown one stays as it is. */
+  const GERMAN_MESSAGES = [
+    ['The settings of the Homebridge bridge were not found.', 'Die Einstellungen der Homebridge-Bridge wurden nicht gefunden.'],
+    ['Homebridge did not allow the plugin to read the devices.', 'Homebridge hat dem Plugin nicht erlaubt, die Geräte zu lesen.'],
+    ['Turn on "Enable UI Accessory Control" in the Homebridge UI (Settings > Startup & Environment) and restart Homebridge.', 'Schalte in den Homebridge-Einstellungen unter „Start & Umgebung“ die „Gerätesteuerung über UI“ ein (Enable UI Accessory Control) und starte Homebridge neu.'],
+    ['Devices that a plugin offers over Matter are not in the list.', 'Geräte, die ein Plugin über Matter anbietet, fehlen in der Liste.'],
+    ['Enter the login of a Homebridge user under "Matter devices" in the plugin settings.', 'Trage auf der ersten Seite unter „Matter-Geräte“ den Login eines Homebridge-Benutzers ein.'],
+    ['The Matter devices could not be read.', 'Die Matter-Geräte konnten nicht gelesen werden.'],
+    ['This Homebridge user has two-factor authentication. Create a user without it for the plugin.', 'Dieser Homebridge-Benutzer nutzt die Zwei-Faktor-Anmeldung. Lege für das Plugin einen Benutzer ohne sie an.'],
+    ['Homebridge has locked the login after too many attempts. Wait a few minutes, check the login in the plugin settings and restart Homebridge.', 'Homebridge hat die Anmeldung nach zu vielen Versuchen gesperrt. Warte einige Minuten, prüfe den Login und starte Homebridge neu.'],
+    ['Homebridge refused the user name or password under "Matter devices" in the plugin settings.', 'Homebridge hat den Benutzernamen oder das Passwort unter „Matter-Geräte“ abgelehnt.'],
+    ['Matter devices cannot be read while the web interface of Homebridge uses HTTPS.', 'Matter-Geräte können nicht gelesen werden, solange die Homebridge-Oberfläche HTTPS nutzt.'],
+    ['the web interface of Homebridge closed the connection', 'Die Homebridge-Oberfläche hat die Verbindung getrennt'],
+    ['the web interface of Homebridge answered with status', 'Die Homebridge-Oberfläche antwortete mit Status'],
+  ];
+  const say = text => german && text ? GERMAN_MESSAGES.reduce((all, [english, deutsch]) => all.replaceAll(english, deutsch), text) : text;
+
+  // ---- Small helpers ----
+
+  const element = (tag, options = {}, ...children) => {
+    const node = document.createElement(tag);
+    const { className, on = {}, ...attributes } = options;
+    if (className) node.className = className;
+    for (const [name, value] of Object.entries(attributes)) {
+      if (value === true) node.setAttribute(name, '');
+      else if (value !== undefined && value !== false) node.setAttribute(name, String(value));
+    }
+    for (const [name, listener] of Object.entries(on)) node.addEventListener(name, listener);
+    node.append(...children.flat().filter(child => child !== undefined && child !== null && child !== ''));
+    return node;
+  };
+  const button = (text, onClick, kind = 'secondary', extra = {}) => element('button', { type: 'button', className: `btn btn-${kind}`, on: { click: onClick }, ...extra }, text);
+  const paragraph = (text, className) => element('p', { className }, text);
+
+  const list = value => Array.isArray(value) ? value : [];
+  const asText = value => typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+  const parse = value => {
+    const text = asText(value).replace(',', '.');
+    const number = Number(text);
+    return text !== '' && Number.isFinite(number) ? number : undefined;
+  };
+  const show = number => {
+    const text = String(Math.round(number * 100) / 100);
+    return german ? text.replace('.', ',') : text;
+  };
+  const plural = (count, one, many) => `${show(count)} ${count === 1 ? one : many}`;
+  const minutesText = minutes => plural(minutes, tr('minute', 'Minute'), tr('minutes', 'Minuten'));
+
+  /** Temperatures are stored in degrees Celsius. */
+  const fahrenheit = () => block.temperatureUnit === 'fahrenheit';
+  const toShown = (limit, unit) => unit === 'celsius' && fahrenheit() ? Math.round((limit * 9 / 5 + 32) * 10) / 10 : limit;
+  const toStored = (limit, unit) => unit === 'celsius' && fahrenheit() ? Math.round((limit - 32) * 5 / 9 * 1000) / 1000 : limit;
+  const UNITS = { percentage: '%', arcdegrees: '°', lux: 'lx', seconds: 's' };
+  const unitText = ref => {
+    if (ref.unit === 'celsius') return fahrenheit() ? '°F' : '°C';
+    if (/^Carbon(Di|Mono)oxide(Peak)?Level$/.test(ref.type ?? '')) return ref.unit || 'ppm';
+    return UNITS[ref.unit] ?? ref.unit ?? '';
+  };
+  const statesOf = type => stateNames[type] ?? tr(['active', 'not active'], ['aktiv', 'nicht aktiv']);
+
+  /** A name that HomeKit accepts, see homeName in config.ts. */
+  const plain = name => name
+    .replace(/[^\p{L}\p{N}\p{Zs}’'&!._:;()/,-]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .slice(0, 64)
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  const freeName = name => {
+    const names = list(block.sensors).map(sensor => sensor?.name);
+    let result = name;
+    for (let number = 2; names.includes(result); number += 1) result = `${name} ${number}`;
+    return result;
+  };
+
+  // ---- Settings ----
+
+  /** The own block is always the first one. Homebridge may hand it out without "platform". */
+  const readBlocks = async () => {
+    const blocks = await homebridge.getPluginConfig();
+    [block = {}, ...otherBlocks] = blocks;
+    block.platform = PLATFORM;
+    block.name ??= 'Smart Sensors';
+    block.sensors = list(block.sensors);
+  };
+  const writeBlocks = () => homebridge.updatePluginConfig([block, ...otherBlocks]);
+
+  /** While a sensor is being edited, "Save" would leave the changes out. */
+  const allowSaving = allowed => {
+    try {
+      if (allowed) homebridge.enableSaveButton?.();
+      else homebridge.disableSaveButton?.();
+    } catch {
+      // Older versions of the Homebridge UI cannot do that.
+    }
+  };
+
+  // ---- Values of the other plugins ----
+
+  const load = async () => {
+    if (loading) return loading;
+    loadError = '';
+    loading = homebridge.request('/values', { language: german ? 'de' : 'en', temperatureUnit: block.temperatureUnit, homebridgeLogin: block.homebridgeLogin })
+      .then(answer => {
+        found = answer;
+      }, error => {
+        found = undefined;
+        loadError = say(error?.message) || tr('The devices could not be read.', 'Die Geräte konnten nicht gelesen werden.');
+      })
+      .finally(() => {
+        loading = undefined;
+      });
+    return loading;
+  };
+  const valueOf = source => found?.values.find(value => value.source === source);
+
+  /** For these, the name of the device says it all: "Window open" instead of "Window: Contact Sensor State open". */
+  const CLEAR_TYPES = new Set(['On', 'ContactSensorState', 'CurrentDoorState', 'LockCurrentState', 'MotionDetected', 'OccupancyDetected', 'LeakDetected', 'SmokeDetected']);
+  const titleOf = value => CLEAR_TYPES.has(value.type) ? value.device : `${value.device}: ${valueName(value.value)}`;
+
+  const isPower = value => value.unit === 'W' || /^(Current)?Consumption$/.test(value.type);
+  const FILTERS = {
+    temperature: value => value.type === 'CurrentTemperature',
+    humidity: value => value.type === 'CurrentRelativeHumidity',
+    door: value => ['ContactSensorState', 'CurrentDoorState'].includes(value.type),
+    carbonDioxide: value => value.type === 'CarbonDioxideLevel',
+    power: isPower,
+  };
+
+  // ---- Templates ----
+
+  const icon = paths => {
+    const span = element('span', { 'aria-hidden': 'true' });
+    // Only the drawings of this file.
+    span.innerHTML = `<svg viewBox="0 0 24 24">${paths}</svg>`;
+    return span.firstChild;
+  };
+  const condition = (when, limit) => ({ source: '', title: '', when, ...(limit === undefined ? {} : { limit }) });
+  const templates = () => [
+    {
+      icon: '<path d="M14 13.500V5a2 2 0 0 0-4 0v8.500a4.500 4.500 0 1 0 4 0zM12 9v7"/>', filter: 'temperature',
+      title: tr('Too warm or too cold', 'Zu warm oder zu kalt'), text: tr('Fridge, freezer, room', 'Kühlschrank, Gefrierfach, Raum'),
+      sensor: { name: tr('Fridge too warm', 'Kühlschrank zu warm'), kind: 'rule', conditions: [condition('above', 8)], minutes: 15 },
+    },
+    {
+      icon: '<path d="M4 3h16v18H4zM12 3v18M4 12h8"/><path d="M15 12h2"/>', filter: 'door',
+      title: tr('Open for too long', 'Zu lange offen'), text: tr('Window, door, garage', 'Fenster, Tür, Garage'),
+      sensor: { name: tr('Window open too long', 'Fenster zu lange offen'), kind: 'rule', match: 'any', conditions: [condition('active')], minutes: 20 },
+    },
+    {
+      icon: '<rect x="4" y="3" width="16" height="18" rx="2.500"/><circle cx="12" cy="13.500" r="4.200"/><path d="M8 6.500h2"/>', filter: 'power',
+      title: tr('Appliance finished', 'Gerät fertig'), text: tr('Washing machine, dryer, dishwasher', 'Waschmaschine, Trockner, Spülmaschine'),
+      sensor: { name: tr('Laundry is done', 'Wäsche ist fertig'), kind: 'finished', minutes: 5 },
+    },
+    {
+      icon: '<path d="M12 2.500v19M4 7l16 10M20 7L4 17M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500"/>', filter: 'power',
+      title: tr('Appliance has stopped', 'Gerät steht'), text: tr('Freezer, pump, server', 'Gefrierschrank, Pumpe, Server'),
+      sensor: { name: tr('Freezer has stopped', 'Gefrierschrank steht'), kind: 'stopped', minutes: 180 },
+    },
+    {
+      icon: '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M22 11v3M6.500 11v3"/>',
+      title: tr('Battery low', 'Batterie schwach'), text: tr('One sensor for all devices', 'Ein Sensor für alle Geräte'),
+      sensor: { name: tr('Battery low', 'Batterie schwach'), kind: 'battery', limit: 15, exclude: [] },
+    },
+    {
+      icon: '<path d="M3 9h10a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2.500 2.500 0 1 1-2.500 2.500"/>',
+      title: tr('Airing helps', 'Lüften lohnt sich'), text: tr('Humid inside, drier air outside', 'Innen feucht, draußen trockener'),
+      sensor: { name: tr('Airing helps', 'Lüften lohnt sich'), kind: 'ventilation', humidity: 60, difference: 2, minutes: 5 },
+    },
+    {
+      icon: '<path d="M7 18a4 4 0 0 1-.500-8 6 6 0 0 1 11.300 1.300A3.500 3.500 0 0 1 17.500 18z"/>', filter: 'carbonDioxide',
+      title: tr('Stale air', 'Luft verbraucht'), text: tr('For CO2 sensors', 'Für CO2-Sensoren'),
+      sensor: { name: tr('CO2 too high', 'CO2 zu hoch'), kind: 'rule', conditions: [condition('above', 1000)], minutes: 5 },
+    },
+    {
+      icon: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+      title: tr('Your own rule', 'Eigene Regel'), text: tr('Any values, also combined with AND or OR', 'Beliebige Werte, auch mit UND oder ODER kombiniert'),
+      sensor: { name: tr('My sensor', 'Mein Sensor'), kind: 'rule', conditions: [condition('active')], minutes: 0 },
+    },
+  ];
+
+  // ---- Descriptions ----
+
+  const conditionText = item => {
+    if (item.when === 'above' || item.when === 'below') {
+      const limit = parse(item.limit);
+      return `${item.title} ${item.when === 'above' ? tr('above', 'über') : tr('below', 'unter')} ${limit === undefined ? '?' : show(toShown(limit, item.unit))} ${unitText(item)}`.trim();
+    }
+    return `${item.title} ${statesOf(item.type)[item.when === 'active' ? 0 : 1]}`;
+  };
+  const describe = sensor => {
+    const minutes = parse(sensor.minutes) ?? 0;
+    switch (sensor.kind) {
+      case 'finished':
+        return tr(`${sensor.power?.title ?? '?'}: the appliance has finished`, `${sensor.power?.title ?? '?'}: Das Gerät ist fertig`);
+      case 'stopped':
+        return tr(`${sensor.power?.title ?? '?'}: no power needed for ${minutesText(minutes || 180)}`, `${sensor.power?.title ?? '?'}: seit ${minutesText(minutes || 180)} kein Strom gebraucht`);
+      case 'battery':
+        return tr(`A battery is at ${show(parse(sensor.limit) ?? 15)} % or less`, `Eine Batterie hat höchstens noch ${show(parse(sensor.limit) ?? 15)} %`);
+      case 'ventilation':
+        return tr(`At least ${show(parse(sensor.humidity) ?? 60)} % humidity inside, and the air outside is drier`, `Innen mindestens ${show(parse(sensor.humidity) ?? 60)} % Luftfeuchtigkeit, und die Luft draußen ist trockener`);
+      default: {
+        const joined = list(sensor.conditions).map(conditionText).join(sensor.match === 'any' ? tr(' OR ', ' ODER ') : tr(' AND ', ' UND '));
+        return minutes > 0 ? tr(`${joined}, for ${minutesText(minutes)}`, `${joined}, ${minutesText(minutes)} lang`) : joined;
+      }
+    }
+  };
+  const SHOW_AS = () => [
+    ['contact', tr('Normal (contact sensor)', 'Normal (Kontaktsensor)')],
+    ['leak', tr('Critical (leak sensor)', 'Kritisch (Wassersensor)')],
+    ['occupancy', tr('Occupancy sensor', 'Anwesenheitssensor')],
+    ['motion', tr('Motion sensor', 'Bewegungssensor')],
+  ];
+  const showText = sensor => (SHOW_AS().find(([kind]) => kind === sensor.show) ?? SHOW_AS()[0])[1];
+
+  // ---- First page ----
+
+  const removeSensor = async index => {
+    const [removed] = block.sensors.splice(index, 1);
+    deleting = undefined;
+    await writeBlocks();
+    message = tr(`Deleted: ${removed?.name}. Tap Save at the bottom and restart Homebridge. To keep it, close this page without saving.`,
+      `Gelöscht: ${removed?.name}. Tippe unten auf Speichern und starte Homebridge neu. Zum Behalten schließt du die Seite, ohne zu speichern.`);
+    render();
+  };
+
+  const sensorCard = (sensor, index) => element('div', { className: 'ss-card' },
+    element('h3', {}, asText(sensor?.name) || tr('Without a name', 'Ohne Namen')),
+    paragraph(describe(sensor), ''),
+    element('div', { className: 'ss-help' }, `${tr('Message', 'Meldung')}: ${showText(sensor)}`),
+    element('div', { className: 'ss-row ss-end' },
+      deleting === index
+        ? [element('span', { className: 'ss-grow' }, tr('Delete it with its room and automations?', 'Mit Raum und Automationen löschen?')),
+          button(tr('Yes, delete', 'Ja, löschen'), () => void removeSensor(index), 'danger'),
+          button(tr('No', 'Nein'), () => { deleting = undefined; render(); })]
+        : [button(tr('Edit', 'Bearbeiten'), () => edit(structuredClone(sensor), index), 'secondary', { 'aria-label': `${tr('Edit', 'Bearbeiten')}: ${sensor?.name}` }),
+          button(tr('Delete', 'Löschen'), () => { deleting = index; render(); }, 'danger', { 'aria-label': `${tr('Delete', 'Löschen')}: ${sensor?.name}` })]));
+
+  const change = (key, value) => {
+    block[key] = value;
+    void writeBlocks();
+  };
+
+  const matterBox = () => {
+    const login = { username: asText(block.homebridgeLogin?.username), password: typeof block.homebridgeLogin?.password === 'string' ? block.homebridgeLogin.password : '' };
+    const field = (key, label, type) => element('div', { className: 'ss-field' },
+      element('label', { for: `login-${key}` }, label),
+      element('input', { id: `login-${key}`, className: 'form-control', type, value: login[key], autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', on: { input: event => {
+        login[key] = event.target.value;
+        change('homebridgeLogin', { ...login });
+        found = undefined;
+      } } }));
+    return element('details', {},
+      element('summary', {}, tr('Matter devices', 'Matter-Geräte')),
+      paragraph(tr('Only needed if a plugin offers devices over Matter, for example outlets with a power meter. Create a user just for this plugin in the Homebridge UI under User Accounts, without administrator rights and without two-factor authentication.',
+        'Nur nötig, wenn ein Plugin Geräte über Matter anbietet, zum Beispiel Steckdosen mit Leistungsmessung. Lege dafür in der Homebridge-Oberfläche unter „Benutzerkonten“ einen eigenen Benutzer an, ohne Administratorrechte und ohne Zwei-Faktor-Anmeldung.')),
+      field('username', tr('User name', 'Benutzername'), 'text'),
+      field('password', tr('Password', 'Passwort'), 'password'));
+  };
+
+  const moreBox = () => element('details', {},
+    element('summary', {}, tr('More settings', 'Weitere Einstellungen')),
+    element('div', { className: 'ss-field' },
+      element('label', { for: 'unit' }, tr('Temperature unit', 'Temperatureinheit')),
+      select('unit', [['celsius', 'Celsius (°C)'], ['fahrenheit', 'Fahrenheit (°F)']], fahrenheit() ? 'fahrenheit' : 'celsius', value => {
+        change('temperatureUnit', value);
+        found = undefined;
+        render();
+      })),
+    element('label', { className: 'ss-check' },
+      element('input', { type: 'checkbox', checked: block.debug === true, on: { change: event => change('debug', event.target.checked) } }),
+      tr('Write more to the log (for troubleshooting)', 'Mehr ins Log schreiben (zur Fehlersuche)')));
+
+  const listPage = () => [
+    element('h2', {}, tr('Your sensors', 'Deine Sensoren')),
+    paragraph(tr('Every sensor appears in the Home app. There you can use it in automations and turn on its notifications.', 'Jeder Sensor erscheint in der Home-App. Dort kannst du ihn in Automationen nutzen und seine Mitteilungen einschalten.')),
+    element('div', { className: 'ss-note', role: 'status' }, message),
+    ...block.sensors.length === 0 ? [element('div', { className: 'ss-card ss-soft' }, tr('No sensor yet.', 'Noch kein Sensor.'))] : block.sensors.map(sensorCard),
+    element('div', { className: 'ss-field' }, button(tr('New sensor', 'Neuer Sensor'), () => { view = 'choose'; message = ''; render(true); }, 'primary')),
+    matterBox(),
+    moreBox(),
+  ];
+
+  // ---- Choice of a template ----
+
+  const choosePage = () => [
+    element('h2', {}, tr('What should the sensor report?', 'Was soll der Sensor melden?')),
+    ...templates().map(template => element('button', { type: 'button', className: 'ss-card ss-template', on: { click: () => {
+      const sensor = structuredClone(template.sensor);
+      edit({ id: newId(), ...sensor, name: freeName(sensor.name), show: 'contact' }, undefined, template.filter);
+    } } }, icon(template.icon), element('span', {}, element('strong', {}, template.title), element('span', {}, template.text)))),
+    button(tr('Back', 'Zurück'), () => { view = 'list'; render(true); }),
+  ];
+
+  // ---- Editor ----
+
+  let filterName;
+  const edit = (sensor, index, filter) => {
+    draft = sensor;
+    draftIndex = index;
+    filterName = filter;
+    problem = '';
+    message = '';
+    deleting = undefined;
+    openPicker = undefined;
+    view = 'edit';
+    allowSaving(false);
+    render(true);
+    if (!found) {
+      void load().then(() => view === 'edit' && render());
+    }
+  };
+  const leave = () => {
+    view = 'list';
+    draft = undefined;
+    allowSaving(true);
+    render(true);
+  };
+
+  const select = (id, options, current, onChange, label) => element('select', { id, className: 'form-control form-select', 'aria-label': label, on: { change: event => onChange(event.target.value) } },
+    ...options.map(([value, text]) => element('option', { value, selected: value === current }, text)));
+
+  /** A number that may be typed with a comma. It is kept as text until the sensor is applied. */
+  const numberField = ({ id, label, value, unit, help, placeholder, onInput }) => element('div', { className: 'ss-field' },
+    element('label', { for: id }, label),
+    element('div', { className: 'ss-row' },
+      element('input', { id, className: 'form-control ss-number', type: 'text', inputmode: 'decimal', autocomplete: 'off', value: value === undefined ? '' : typeof value === 'number' ? show(value) : value, placeholder, on: { input: event => onInput(event.target.value) } }),
+      element('span', { className: 'ss-unit' }, unit)),
+    help ? element('div', { className: 'ss-help' }, help) : undefined);
+
+  /** Which value picker is open, and what is typed in its search. */
+  let openPicker;
+  let searchText = '';
+  let showAll = false;
+
+  const loadState = () => loading
+    ? element('div', { className: 'ss-help', role: 'status' }, tr('Searching your devices. This takes up to 30 seconds…', 'Deine Geräte werden gesucht. Das dauert bis zu 30 Sekunden…'))
+    : loadError
+      ? element('div', { className: 'ss-note', role: 'alert' }, `${tr('Error', 'Fehler')}: ${loadError} `, button(tr('Try again', 'Noch einmal versuchen'), () => { void load().then(() => render()); render(); }))
+      : undefined;
+
+  const picker = (key, label, ref, filter, onPick) => {
+    const known = valueOf(ref?.source);
+    const isOpen = openPicker === key || (!ref?.source && openPicker === undefined && found !== undefined && key === firstEmpty());
+    const chosen = ref?.source
+      ? element('div', { className: 'ss-grow' }, element('strong', {}, ref.title || ref.source),
+        element('div', { className: 'ss-help' }, !found ? '' : known ? `${tr('Now', 'Gerade')}: ${known.text || tr('no value', 'kein Wert')}` : tr('This value was not found. Is the device still there?', 'Dieser Wert wurde nicht gefunden. Gibt es das Gerät noch?')))
+      : element('div', { className: 'ss-grow' }, tr('Nothing chosen yet', 'Noch nichts gewählt'));
+    const open = () => {
+      openPicker = isOpen ? null : key;
+      searchText = '';
+      showAll = false;
+      render();
+    };
+    return element('div', { className: 'ss-field' },
+      element('div', { className: 'ss-label' }, label),
+      element('div', { className: 'ss-row' }, chosen, found ? button(isOpen ? tr('Close', 'Schließen') : ref?.source ? tr('Change', 'Ändern') : tr('Choose', 'Wählen'), open, 'secondary', { 'aria-expanded': String(isOpen) }) : undefined),
+      isOpen && found ? choices(filter, value => {
+        // The next value that is still missing opens by itself.
+        openPicker = undefined;
+        searchText = '';
+        onPick({ source: value.source, title: titleOf(value), type: value.type, unit: value.unit }, value);
+        render();
+      }) : undefined);
+  };
+
+  const choices = (filter, onPick) => {
+    const box = element('div', {});
+    const rows = element('div', { className: 'ss-list' });
+    const note = element('div', { className: 'ss-help', role: 'status' });
+    const fill = () => {
+      const words = searchText.toLowerCase().split(/\s+/).filter(Boolean);
+      const usable = found.values.filter(value => showAll || !filter || filter(value));
+      const matches = usable.filter(value => words.every(word => `${value.device} ${value.value} ${valueName(value.value)}`.toLowerCase().includes(word)));
+      rows.replaceChildren(...matches.slice(0, MAX_ROWS).map(value => element('button', { type: 'button', className: 'ss-item', on: { click: () => onPick(value) } },
+        element('strong', {}, value.device), `${valueName(value.value)}: ${value.text || tr('no value', 'kein Wert')}`)));
+      rows.hidden = matches.length === 0;
+      note.textContent = matches.length === 0 ? tr('Nothing found.', 'Nichts gefunden.')
+        : matches.length > MAX_ROWS ? tr(`${matches.length - MAX_ROWS} more. Use the search to find them.`, `${matches.length - MAX_ROWS} weitere. Nutze die Suche, um sie zu finden.`) : '';
+    };
+    box.append(element('input', { type: 'search', className: 'form-control', value: searchText, 'aria-label': tr('Search the values', 'Werte durchsuchen'), placeholder: tr('Search, for example kitchen', 'Suchen, zum Beispiel Küche'), on: { input: event => { searchText = event.target.value; fill(); } } }), rows, note);
+    if (filter) {
+      box.append(element('label', { className: 'ss-check' }, element('input', { type: 'checkbox', checked: showAll, on: { change: event => { showAll = event.target.checked; fill(); } } }), tr('Show all values', 'Alle Werte zeigen')));
+    }
+    fill();
+    return box;
+  };
+
+  const VENTILATION = () => [
+    ['insideTemperature', tr('Temperature inside', 'Temperatur innen'), 'temperature'],
+    ['insideHumidity', tr('Humidity inside', 'Luftfeuchtigkeit innen'), 'humidity'],
+    ['outsideTemperature', tr('Temperature outside', 'Temperatur außen'), 'temperature'],
+    ['outsideHumidity', tr('Humidity outside', 'Luftfeuchtigkeit außen'), 'humidity'],
+  ];
+  /** The first value that is still missing opens by itself. */
+  const firstEmpty = () => {
+    if (draft.kind === 'rule') {
+      const index = draft.conditions.findIndex(item => !item.source);
+      return index < 0 ? undefined : `condition-${index}`;
+    }
+    if (draft.kind === 'ventilation') return VENTILATION().find(([key]) => !draft[key]?.source)?.[0];
+    return draft.power?.source ? undefined : 'power';
+  };
+
+  const conditionBox = (item, index) => {
+    const isNumber = item.when === 'above' || item.when === 'below';
+    const names = statesOf(item.type);
+    const options = isNumber ? [['above', tr('above', 'über')], ['below', tr('below', 'unter')]] : [['active', names[0]], ['inactive', names[1]]];
+    const limit = parse(item.limit);
+    const box = element('div', { className: 'ss-card' },
+      picker(`condition-${index}`, draft.conditions.length > 1 ? `${tr('Value', 'Wert')} ${index + 1}` : tr('Value', 'Wert'), item, FILTERS[filterName], (ref, value) => {
+        const wasNumber = item.when === 'above' || item.when === 'below';
+        if (item.unit !== undefined && item.unit !== ref.unit) delete item.typed;
+        Object.assign(item, ref);
+        delete item.margin;
+        if (value.numeric && !wasNumber) {
+          item.when = 'above';
+          delete item.limit;
+          delete item.typed;
+        } else if (!value.numeric && wasNumber) {
+          item.when = 'active';
+          delete item.limit;
+          delete item.typed;
+        }
+      }),
+      element('div', { className: 'ss-label' }, tr('Condition', 'Bedingung')),
+      element('div', { className: 'ss-row' },
+        element('div', { className: 'ss-grow' }, select(`when-${index}`, options, item.when, value => { item.when = value; }, tr('Condition', 'Bedingung'))),
+        ...isNumber ? [
+          element('input', { className: 'form-control ss-number', type: 'text', inputmode: 'text', autocomplete: 'off', 'aria-label': tr('Limit', 'Grenzwert'), value: item.typed ?? (limit === undefined ? '' : show(toShown(limit, item.unit))), on: { input: event => { item.typed = event.target.value; } } }),
+          element('span', { className: 'ss-unit' }, unitText(item)),
+        ] : []));
+    if (draft.conditions.length > 1) {
+      box.append(element('div', { className: 'ss-row ss-end' }, button(tr('Remove this value', 'Diesen Wert entfernen'), () => {
+        draft.conditions.splice(index, 1);
+        openPicker = null;
+        render();
+      })));
+    }
+    return box;
+  };
+
+  const ruleFields = () => {
+    const word = draft.match === 'any' ? tr('OR', 'ODER') : tr('AND', 'UND');
+    return [
+      ...draft.conditions.flatMap((item, index) => [index > 0 ? element('div', { className: 'ss-word' }, word) : undefined, conditionBox(item, index)]).filter(Boolean),
+      element('div', { className: 'ss-field' }, button(tr('Add another value', 'Weiteren Wert hinzufügen'), () => {
+        const [first] = draft.conditions;
+        draft.conditions.push({ source: '', title: '', when: first?.when ?? 'active', ...(first?.type === undefined ? {} : { type: first.type, unit: first.unit }), ...(first?.limit === undefined ? {} : { limit: first.limit }) });
+        openPicker = `condition-${draft.conditions.length - 1}`;
+        searchText = '';
+        render();
+      })),
+      ...draft.conditions.length > 1 ? [element('div', { className: 'ss-field' },
+        element('label', { for: 'match' }, tr('Several values', 'Mehrere Werte')),
+        select('match', [['all', tr('All of them have to apply (AND)', 'Alle müssen zutreffen (UND)')], ['any', tr('One of them is enough (OR)', 'Einer genügt (ODER)')]], draft.match === 'any' ? 'any' : 'all', value => { draft.match = value; render(); }))] : [],
+      numberField({ id: 'minutes', label: tr('For how long?', 'Wie lange?'), value: draft.minutes, unit: tr('minutes', 'Minuten'), help: tr('The sensor reports after this time. 0 means at once.', 'Erst nach dieser Zeit meldet sich der Sensor. 0 heißt sofort.'), onInput: value => { draft.minutes = value; } }),
+    ];
+  };
+
+  const powerFields = () => {
+    const stopped = draft.kind === 'stopped';
+    return [
+      picker('power', tr('Power of the outlet', 'Leistung der Steckdose'), draft.power, FILTERS.power, (ref, value) => { draft.power = { ...ref, title: value.device }; }),
+      stopped
+        ? numberField({ id: 'minutes', label: tr('Longest normal pause', 'Längste normale Pause'), value: draft.minutes, unit: tr('minutes', 'Minuten'), help: tr('A freezer pauses all the time. Start with 180 minutes and take more if it reports without a reason. 10 minutes are enough for a pump or a server.', 'Ein Gefrierschrank macht ständig Pausen. Beginne mit 180 Minuten und nimm mehr, wenn er sich grundlos meldet. Für Pumpe oder Server reichen 10 Minuten.'), onInput: value => { draft.minutes = value; } })
+        : numberField({ id: 'minutes', label: tr('Finished after', 'Fertig nach'), value: draft.minutes, unit: tr('minutes', 'Minuten'), help: tr('The power has to stay low for this long. Take more if the appliance makes long breaks.', 'So lange muss die Leistung niedrig bleiben. Nimm mehr, wenn das Gerät lange Pausen macht.'), onInput: value => { draft.minutes = value; } }),
+      numberField({ id: 'watts', label: tr('Counts as running from (optional)', 'Gilt als laufend ab (freiwillig)'), value: draft.watts, unit: tr('watts', 'Watt'), placeholder: tr('automatic', 'automatisch'), help: tr('Leave it empty: the plugin learns the limit from the first run.', 'Einfach leer lassen: Das Plugin lernt den Wert beim ersten Lauf.'), onInput: value => { draft.watts = value; } }),
+    ];
+  };
+
+  const batteryFields = () => {
+    const exclude = new Set(list(draft.exclude));
+    const batteries = [...found?.batteries ?? []].sort((a, b) => (a.percent ?? 101) - (b.percent ?? 101));
+    return [
+      numberField({ id: 'limit', label: tr('Report from', 'Melden ab'), value: draft.limit, unit: tr('% or less', '% oder weniger'), help: tr('A device that reports a low battery by itself always counts.', 'Meldet ein Gerät selbst eine schwache Batterie, zählt das immer.'), onInput: value => { draft.limit = value; } }),
+      element('div', { className: 'ss-field' },
+        element('div', { className: 'ss-label' }, tr('Watched devices', 'Überwachte Geräte')),
+        found && batteries.length === 0 ? paragraph(tr('No device with a battery was found.', 'Kein Gerät mit Batterie gefunden.')) : '',
+        ...batteries.map(battery => element('label', { className: 'ss-check' },
+          element('input', { type: 'checkbox', checked: !exclude.has(battery.key), on: { change: event => {
+            if (event.target.checked) exclude.delete(battery.key);
+            else exclude.add(battery.key);
+            draft.exclude = [...exclude];
+          } } }),
+          `${battery.name}${battery.percent === undefined || battery.percent === null ? '' : ` (${show(battery.percent)} %)`}${battery.low ? tr(', low', ', schwach') : ''}`)),
+        element('div', { className: 'ss-help' }, tr('New devices are watched by themselves. The Homebridge log says which battery is low.', 'Neue Geräte werden von selbst mit überwacht. Welche Batterie schwach ist, steht im Homebridge-Log.'))),
+    ];
+  };
+
+  const ventilationFields = () => [
+    ...VENTILATION().map(([key, label, filter]) => picker(key, label, draft[key], FILTERS[filter], ref => { draft[key] = ref; })),
+    numberField({ id: 'humidity', label: tr('Too humid inside from', 'Innen zu feucht ab'), value: draft.humidity, unit: '%', onInput: value => { draft.humidity = value; } }),
+    numberField({ id: 'difference', label: tr('Air outside has to be drier by', 'Draußen muss die Luft trockener sein um'), value: draft.difference, unit: 'g/m³', help: tr('Grams of water in one cubic meter of air. 2 is a good start.', 'Gramm Wasser in einem Kubikmeter Luft. 2 ist ein guter Anfang.'), onInput: value => { draft.difference = value; } }),
+    numberField({ id: 'minutes', label: tr('For how long?', 'Wie lange?'), value: draft.minutes, unit: tr('minutes', 'Minuten'), onInput: value => { draft.minutes = value; } }),
+  ];
+
+  /** The sensor as it is saved, or a text that says what is missing. */
+  const finish = () => {
+    const name = plain(asText(draft.name));
+    if (!name) return tr('The name is missing.', 'Der Name fehlt.');
+    if (block.sensors.some((sensor, index) => index !== draftIndex && sensor?.name === name)) return tr('There is already a sensor with this name.', 'Es gibt schon einen Sensor mit diesem Namen.');
+    const result = { id: draft.id || newId(), name, kind: draft.kind ?? 'rule', show: draft.show ?? 'contact' };
+    /** Reads a number. Returns false if it makes no sense. */
+    const take = (key, least, most, optional = false) => {
+      const number = parse(draft[key]);
+      if (number === undefined) return optional && asText(draft[key]) === '';
+      if (number < least || number > most) return false;
+      result[key] = number;
+      return true;
+    };
+    const missing = tr('Choose a value first.', 'Wähle zuerst einen Wert.');
+    const minutes = tr('Enter the minutes as a number.', 'Trage die Minuten als Zahl ein.');
+    switch (result.kind) {
+      case 'finished':
+      case 'stopped':
+        if (!draft.power?.source) return missing;
+        result.power = draft.power;
+        if (!take('minutes', 0.5, 10080)) return minutes;
+        if (!take('watts', 0.1, 100000, true)) return tr('Enter the watts as a number, or leave the field empty.', 'Trage die Watt als Zahl ein, oder lass das Feld leer.');
+        return result;
+      case 'battery':
+        if (!take('limit', 0, 100)) return tr('Enter a percentage between 0 and 100.', 'Trage eine Prozentzahl zwischen 0 und 100 ein.');
+        result.exclude = list(draft.exclude);
+        return result;
+      case 'ventilation':
+        for (const [key, label] of VENTILATION()) {
+          if (!draft[key]?.source) return `${tr('This value is missing', 'Dieser Wert fehlt')}: ${label}.`;
+          result[key] = draft[key];
+        }
+        if (!take('humidity', 1, 99)) return tr('Enter a humidity between 1 and 99 %.', 'Trage eine Luftfeuchtigkeit zwischen 1 und 99 % ein.');
+        if (!take('difference', 0.1, 50)) return tr('Enter the difference as a number.', 'Trage den Unterschied als Zahl ein.');
+        return take('minutes', 0, 10080) ? result : minutes;
+      default:
+        result.match = draft.match === 'any' ? 'any' : 'all';
+        result.conditions = [];
+        for (const { typed, ...item } of draft.conditions) {
+          if (!item.source) return missing;
+          if (item.when === 'above' || item.when === 'below') {
+            const limit = typed === undefined ? parse(item.limit) : parse(typed);
+            if (limit === undefined) return `${tr('Enter the limit as a number', 'Trage den Grenzwert als Zahl ein')}: ${item.title}.`;
+            item.limit = typed === undefined ? limit : toStored(limit, item.unit);
+          } else {
+            delete item.limit;
+          }
+          result.conditions.push(item);
+        }
+        return take('minutes', 0, 10080) ? result : minutes;
+    }
+  };
+
+  const apply = async () => {
+    const result = finish();
+    if (typeof result === 'string') {
+      problem = result;
+      render();
+      document.getElementById('problem')?.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (draftIndex === undefined) block.sensors.push(result);
+    else block.sensors[draftIndex] = result;
+    await writeBlocks();
+    message = tr(`Done: ${result.name}. Now tap Save at the bottom and restart Homebridge.`, `Übernommen: ${result.name}. Tippe jetzt unten auf Speichern und starte Homebridge neu.`);
+    leave();
+  };
+
+  const editPage = () => {
+    const fields = { finished: powerFields, stopped: powerFields, battery: batteryFields, ventilation: ventilationFields }[draft.kind] ?? ruleFields;
+    return [
+      element('h2', {}, draftIndex === undefined ? tr('New sensor', 'Neuer Sensor') : tr('Edit sensor', 'Sensor bearbeiten')),
+      loadState(),
+      !loading && found?.note ? element('div', { className: 'ss-note' }, say(found.note)) : undefined,
+      element('div', { className: 'ss-field' },
+        element('label', { for: 'name' }, tr('Name in the Home app', 'Name in der Home-App')),
+        element('input', { id: 'name', className: 'form-control', type: 'text', maxlength: 64, autocomplete: 'off', value: draft.name ?? '', on: { input: event => { draft.name = event.target.value; } } }),
+        element('div', { className: 'ss-help' }, tr('This name is in the notification, so choose one that says it all.', 'Dieser Name steht in der Mitteilung. Wähle also einen, der alles sagt.'))),
+      ...fields(),
+      element('div', { className: 'ss-field' },
+        element('label', { for: 'show' }, tr('Kind of message', 'Art der Meldung')),
+        select('show', SHOW_AS(), draft.show ?? 'contact', value => { draft.show = value; }),
+        element('div', { className: 'ss-help' }, tr('A critical message also gets through when the iPhone is silent. Apple Home words it like a water leak, but with the name of your sensor.', 'Eine kritische Meldung kommt auch durch, wenn das iPhone stumm ist. Apple Home formuliert sie wie einen Wasseralarm, aber mit dem Namen deines Sensors.'))),
+      element('div', { id: 'problem', className: 'ss-note', role: 'alert' }, problem),
+      element('div', { className: 'ss-row' }, button(tr('Apply', 'Übernehmen'), () => void apply().catch(error => { problem = `${tr('Error', 'Fehler')}: ${error?.message ?? error}`; render(); }), 'primary'), button(tr('Cancel', 'Abbrechen'), leave)),
+    ];
+  };
+
+  // ---- Page ----
+
+  const render = (top = false) => {
+    const pages = { list: listPage, choose: choosePage, edit: editPage };
+    const { id } = document.activeElement ?? {};
+    const open = [...app.querySelectorAll('details')].map(box => box.open);
+    app.replaceChildren(...pages[view]().filter(Boolean));
+    if (top) {
+      app.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (view === 'list') app.querySelectorAll('details').forEach((box, index) => { box.open = open[index] === true; });
+    if (id) document.getElementById(id)?.focus({ preventScroll: true });
+  };
+
+  const start = async () => {
+    try {
+      german = String(await homebridge.i18nCurrentLang()).toLowerCase().startsWith('de');
+    } catch {
+      german = false;
+    }
+    document.documentElement.lang = german ? 'de' : 'en';
+    try {
+      await readBlocks();
+      stateNames = await homebridge.request('/states', { language: german ? 'de' : 'en' }).catch(() => ({}));
+      render();
+    } catch (error) {
+      app.replaceChildren(element('div', { className: 'ss-note', role: 'alert' }, `${tr('Error', 'Fehler')}: ${error?.message || tr('The plugin settings could not be loaded.', 'Die Plugin-Einstellungen konnten nicht geladen werden.')}`));
+    }
+  };
+  homebridge.addEventListener('ready', () => void start());
+})();
+</script>
