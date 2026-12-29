@@ -21,16 +21,20 @@ jobs:
       - run: npm run lint
       - run: npm test
   homebridge:
-    name: Real Homebridge
+    name: Real Homebridge (${{ matrix.bridge }} bridge)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        bridge: [child, main]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v6
         with:
           node-version: 24
       - run: npm install --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=2000
-      - run: npm run test:homebridge
+      - run: npm run test:homebridge -- ${{ matrix.bridge }}
   settings:
     name: Settings page (${{ matrix.language }})
     runs-on: ubuntu-latest

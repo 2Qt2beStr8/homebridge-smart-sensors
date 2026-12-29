@@ -1,6 +1,7 @@
 /*
  * Starts a real Homebridge with this plugin and a second plugin that offers a few devices.
  * Checks what the settings page finds, and whether the sensors turn on and off.
+ * With "main", the plugin runs in the main bridge instead of its own child bridge.
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -12,7 +13,10 @@ import { createClient, listValues, readBridgeAccess, searchServices } from '../d
 const PIN = '031-45-154';
 const MAIN = '0E:51:A2:7B:33:01';
 const CHILD = '0E:51:A2:7B:33:02';
+const MAIN_PORT = 52_871;
 const CHILD_PORT = 52_872;
+const inMain = process.argv[2] === 'main';
+const bridges = inMain ? 1 : 2;
 const root = resolve(import.meta.dirname, '..');
 const work = mkdtempSync(join(tmpdir(), 'smart-sensors-'));
 const plugins = join(work, 'plugins');
@@ -27,8 +31,8 @@ writeTestHome(join(plugins, 'homebridge-test-home'), temperatureFile);
 
 // The numbers of the accessories are only known when Homebridge runs. So it runs twice.
 const config = sensors => ({
-  bridge: { name: 'Test', username: MAIN, port: 52_871, pin: PIN },
-  platforms: [{ platform: 'TestHome' }, { platform: 'SmartSensors', name: 'Smart Sensors', debug: true, sensors, _bridge: { username: CHILD, port: CHILD_PORT, name: 'Smart Sensors' } }],
+  bridge: { name: 'Test', username: MAIN, port: MAIN_PORT, pin: PIN },
+  platforms: [{ platform: 'TestHome' }, { platform: 'SmartSensors', name: 'Smart Sensors', debug: true, sensors, ...(inMain ? {} : { _bridge: { username: CHILD, port: CHILD_PORT, name: 'Smart Sensors' } }) }],
 });
 const configFile = join(storage, 'config.json');
 let output = '';
@@ -73,9 +77,10 @@ async function until(check, what, seconds) {
 
 /** The sensors as the Home app sees them. */
 async function sensors() {
-  const response = await fetch(`http://127.0.0.1:${CHILD_PORT}/accessories`, { headers: { Authorization: PIN } });
+  const response = await fetch(`http://127.0.0.1:${inMain ? MAIN_PORT : CHILD_PORT}/accessories`, { headers: { Authorization: PIN } });
   const { accessories } = await response.json();
-  return Object.fromEntries(accessories.slice(1).map(({ services }) => {
+  const own = ({ services }) => services[0].characteristics.some(({ value }) => typeof value === 'string' && value.startsWith('sensor-'));
+  return Object.fromEntries(accessories.filter(own).map(({ services }) => {
     const [info, sensor] = [services[0], services.find(service => /^(80|83|86|85)$/.test(service.type.replace(/^0+|-.*$/g, '')))];
     const name = info.characteristics.find(({ type }) => type.replace(/^0+|-.*$/g, '') === '23').value;
     return [name, sensor.characteristics.find(({ type }) => /^(6A|70|71|22)$/.test(type.replace(/^0+|-.*$/g, '')))?.value];
@@ -97,7 +102,7 @@ try {
   const { found, services } = await searchServices(createClient(access, quiet), access.usernames.length);
   const values = listValues(services);
   console.log(values.map(({ source, device, value, numeric, reading }) => `${source} | ${device} | ${value} | ${numeric} | ${JSON.stringify(reading)}`).join('\n'));
-  check(found === 2, 'both bridges are found');
+  check(found === bridges, 'all bridges are found');
   const source = (device, type) => values.find(item => item.device.includes(device) && type.test(item.reading.type))?.source;
   const temperature = source('Fridge', /^CurrentTemperature$/);
   const power = source('Washer', /^(Current)?Consumption$/);
@@ -125,7 +130,7 @@ try {
   check(!output.includes('was not found in Homebridge'), 'no value is missing');
   check(/chosen values and [23] battery values read/.test(output), 'the batteries are read');
   const again = await searchServices(createClient(access, quiet), access.usernames.length);
-  check(again.found === 2 && listValues(again.services).length === values.length, 'the own sensors are not in the list');
+  check(again.found === bridges && listValues(again.services).length === values.length, 'the own sensors are not in the list');
   await until(() => output.includes('Laundry is done: the appliance is running'), 'the washer is recognised', 30);
   writeFileSync(temperatureFile, '4');
   await until(async () => (await sensors())['Fridge and window'] === 0, 'the sensors turn off', 20);
