@@ -3,6 +3,7 @@
  * as a user does on a phone. Pictures are saved in the folder "pictures".
  */
 import { execFileSync, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -42,22 +43,28 @@ page.on('pageerror', error => problems.push(String(error)));
 const picture = name => page.screenshot({ path: join(pictures, `${german ? 'de' : 'en'}-${name}.png`) });
 
 try {
+  const api = 'http://127.0.0.1:8581/api';
+  const ask = async (path, options = {}) => (await fetch(`${api}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } })).json();
   for (let tries = 0; ; tries += 1) {
     try {
-      await page.goto('http://127.0.0.1:8581/plugins');
+      await ask('/auth/settings');
       break;
     } catch (error) {
       if (tries > 60) throw error;
       await wait(1_000);
     }
   }
-  await wait(20_000);
-  console.log(page.url(), await page.locator('body').innerText());
-  console.log((await (await fetch('http://127.0.0.1:8581/api/plugins', { headers: { Authorization: `Bearer ${(await (await fetch('http://127.0.0.1:8581/api/auth/noauth', { method: 'POST' })).json()).access_token}` } })).json()).map?.(item => [item.name, item.displayName, item.settingsSchema]));
-  await page.getByText(/smart sensors/i).first().waitFor({ timeout: 30_000 });
+  // The web interface wants a first user. It only lives as long as this test.
+  const setup = await ask('/setup-wizard/get-setup-wizard-token');
+  await ask('/setup-wizard/create-first-user', {
+    method: 'POST', headers: { Authorization: `Bearer ${setup.access_token}` }, body: JSON.stringify({ name: 'Test', username: 'test', password: randomUUID(), admin: true }),
+  });
+  await wait(15_000);
+  await page.goto('http://127.0.0.1:8581/plugins');
+  await page.getByText(/smart sensors/i).first().waitFor({ timeout: 60_000 });
   await picture('1-plugins');
-  const card = page.locator('app-plugin-card', { hasText: 'Smart Sensors' }).first();
-  console.log(await card.innerHTML());
+  const card = page.locator('app-plugin-card', { hasText: /smart sensors/i }).first();
+  console.log((await card.innerHTML()).replaceAll(/<!--.*?-->/gs, ''));
   await card.locator('button, a, [role=button]').first().click();
   await wait(2_000);
   await picture('2-menu');
