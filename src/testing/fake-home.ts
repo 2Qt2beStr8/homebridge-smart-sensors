@@ -2,7 +2,8 @@ import { EventEmitter } from 'node:events';
 import type { CharacteristicType, HapInstance, ServiceType } from '@homebridge/hap-client';
 import type { Client } from '../values.js';
 
-type Value = Pick<CharacteristicType, 'type' | 'value'> & Partial<CharacteristicType>;
+/** Plugins also use units of their own, such as W. */
+type Value = Pick<CharacteristicType, 'type' | 'value'> & Partial<Omit<CharacteristicType, 'unit'>> & { unit?: string };
 
 /** Stands in for the HomeKit client: bridges with services whose values a test can change. */
 export class FakeHome {
