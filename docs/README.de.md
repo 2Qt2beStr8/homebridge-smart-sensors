@@ -7,6 +7,10 @@
 🇬🇧 [English version](../README.md)
 
 <p align="center">
+  <a href="https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge"><img alt="Certified by Homebridge" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@2qt2bestr8/homebridge-smart-sensors.json&amp;style=for-the-badge&amp;logo=homebridge&amp;logoColor=white"></a>
+</p>
+
+<p align="center">
     <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-smart-sensors"><img src="https://img.shields.io/npm/v/@2qt2bestr8/homebridge-smart-sensors.svg?style=flat-square" alt="npm"></a>
     <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-smart-sensors"><img src="https://img.shields.io/npm/dt/@2qt2bestr8/homebridge-smart-sensors.svg?style=flat-square" alt="npm downloads"></a>
     <a href="https://github.com/2Qt2beStr8/homebridge-smart-sensors/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/2Qt2beStr8/homebridge-smart-sensors/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI"></a>
