@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+- Settings page: the search also finds values that do not fit the template, and says so if none of your devices reports what the template needs.
+- Settings page: the search and "Show all values" start fresh for every sensor.
+
 ## 1.0.0-beta.1
 
 First beta. It has been tested with a real Homebridge and simulated devices, but not yet with real devices and the Home app.

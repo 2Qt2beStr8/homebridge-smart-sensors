@@ -84,6 +84,13 @@ try {
   await button('New sensor', 'Neuer Sensor').click();
   await picture('2-templates');
   check((await readable()).length === 0, 'the templates fit on a phone');
+  await button('Stale air', 'Luft verbraucht').click();
+  await frame.getByLabel(tr('Search the values', 'Werte durchsuchen')).fill('fridge', { timeout: 45_000 });
+  check(await frame.locator('.ss-item', { hasText: 'Fridge' }).first().isVisible(), 'the search also finds values that do not fit the template');
+  check(await frame.getByText(tr('None of your devices in Homebridge reports a CO2 value.', 'Keines deiner Geräte in Homebridge meldet einen CO2-Wert.')).isVisible(), 'the search says what is missing');
+  await picture('3-search');
+  await button('Cancel', 'Abbrechen').click();
+  await button('New sensor', 'Neuer Sensor').click();
   await button('Too warm or too cold', 'Zu warm oder zu kalt').click();
   await frame.locator('.ss-item', { hasText: 'Fridge' }).click({ timeout: 45_000 });
   await picture('3-editor');

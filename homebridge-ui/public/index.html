@@ -19,6 +19,7 @@
   .ss-template:hover, .ss-template:focus-visible { background: var(--soft); }
   .ss-template svg { width: 2rem; height: 2rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .ss-template strong, .ss-template span { display: block; }
+  .ss-choices { margin-top: .75rem; }
   .ss-list { max-height: 24rem; overflow-y: auto; border: 1px solid var(--line); border-radius: .5rem; margin-top: .5rem; }
   .ss-item { display: block; width: 100%; text-align: left; padding: .6rem .75rem; border: 0; border-top: 1px solid var(--line); color: inherit; background: none; font: inherit; min-height: 2.75rem; overflow-wrap: anywhere; cursor: pointer; }
   .ss-item:first-child { border-top: 0; }
@@ -218,6 +219,16 @@
     carbonDioxide: value => value.type === 'CarbonDioxideLevel',
     power: isPower,
   };
+  /** What a template needs, for the message that there is no such value. */
+  const neededName = filter => ({
+    temperature: tr('a temperature', 'eine Temperatur'),
+    humidity: tr('a humidity', 'eine Luftfeuchtigkeit'),
+    door: tr('the state of a window or door', 'den Zustand eines Fensters oder einer Tür'),
+    carbonDioxide: tr('a CO2 value', 'einen CO2-Wert'),
+    power: tr('a power in watts', 'eine Leistung in Watt'),
+  })[Object.keys(FILTERS).find(key => FILTERS[key] === filter)];
+  /** For the search: "Küche", "kuche" and a "ü" made of two characters are the same. */
+  const plainText = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
   // ---- Templates ----
 
@@ -387,14 +398,19 @@
   // ---- Editor ----
 
   let filterName;
+  /** The name from the template, until it is changed. */
+  let suggestedName;
   const edit = (sensor, index, filter) => {
     draft = sensor;
+    suggestedName = index === undefined ? sensor.name : undefined;
     draftIndex = index;
     filterName = filter;
     problem = '';
     message = '';
     deleting = undefined;
     openPicker = undefined;
+    searchText = '';
+    showAll = false;
     view = 'edit';
     allowSaving(false);
     render(true);
@@ -431,7 +447,7 @@
       ? element('div', { className: 'ss-note', role: 'alert' }, `${tr('Error', 'Fehler')}: ${loadError} `, button(tr('Try again', 'Noch einmal versuchen'), () => { void load().then(() => render()); render(); }))
       : undefined;
 
-  const picker = (key, label, ref, filter, onPick) => {
+  const picker = (key, label, ref, filter, onPick, anyValue = false) => {
     const known = valueOf(ref?.source);
     const isOpen = openPicker === key || (!ref?.source && openPicker === undefined && found !== undefined && key === firstEmpty());
     const chosen = ref?.source
@@ -451,26 +467,38 @@
         // The next value that is still missing opens by itself.
         openPicker = undefined;
         searchText = '';
+        showAll = false;
         onPick({ source: value.source, title: titleOf(value), type: value.type, unit: value.unit }, value);
         render();
-      }) : undefined);
+      }, anyValue) : undefined);
   };
 
-  const choices = (filter, onPick) => {
-    const box = element('div', {});
+  /** With anyValue, the search also finds values that do not fit the template. */
+  const choices = (filter, onPick, anyValue) => {
+    const box = element('div', { className: 'ss-choices' });
+    const hint = element('div', { className: 'ss-help', role: 'status' });
     const rows = element('div', { className: 'ss-list' });
-    const note = element('div', { className: 'ss-help', role: 'status' });
+    const more = element('div', { className: 'ss-help' });
     const fill = () => {
-      const words = searchText.toLowerCase().split(/\s+/).filter(Boolean);
-      const usable = found.values.filter(value => showAll || !filter || filter(value));
-      const matches = usable.filter(value => words.every(word => `${value.device} ${value.value} ${valueName(value.value)}`.toLowerCase().includes(word)));
+      const words = plainText(searchText).split(/\s+/).filter(Boolean);
+      const matching = found.values.filter(value => words.every(word => plainText(`${value.device} ${value.value} ${valueName(value.value)}`).includes(word)));
+      const fitting = matching.filter(value => showAll || !filter || filter(value));
+      const others = fitting.length === 0 && words.length > 0 && anyValue;
+      const matches = others ? matching : fitting;
       rows.replaceChildren(...matches.slice(0, MAX_ROWS).map(value => element('button', { type: 'button', className: 'ss-item', on: { click: () => onPick(value) } },
         element('strong', {}, value.device), `${valueName(value.value)}: ${value.text || tr('no value', 'kein Wert')}`)));
       rows.hidden = matches.length === 0;
-      note.textContent = matches.length === 0 ? tr('Nothing found.', 'Nichts gefunden.')
-        : matches.length > MAX_ROWS ? tr(`${matches.length - MAX_ROWS} more. Use the search to find them.`, `${matches.length - MAX_ROWS} weitere. Nutze die Suche, um sie zu finden.`) : '';
+      const needed = showAll ? undefined : neededName(filter);
+      const typed = searchText.trim();
+      if (fitting.length > 0) hint.textContent = '';
+      else if (!needed) hint.textContent = tr('Nothing found.', 'Nichts gefunden.');
+      else if (!found.values.some(filter)) hint.textContent = tr(`None of your devices in Homebridge reports ${needed}.`, `Keines deiner Geräte in Homebridge meldet ${needed}.`);
+      else hint.textContent = tr(`Nothing found for “${typed}” that reports ${needed}.`, `Nichts zu „${typed}“ gefunden, das ${needed} meldet.`);
+      if (others && needed && matches.length > 0) hint.textContent += ` ${tr('Other values for your search:', 'Andere Werte zu deiner Suche:')}`;
+      hint.hidden = hint.textContent === '';
+      more.textContent = matches.length > MAX_ROWS ? tr(`${matches.length - MAX_ROWS} more. Use the search to find them.`, `${matches.length - MAX_ROWS} weitere. Nutze die Suche, um sie zu finden.`) : '';
     };
-    box.append(element('input', { type: 'search', className: 'form-control', value: searchText, 'aria-label': tr('Search the values', 'Werte durchsuchen'), placeholder: tr('Search, for example kitchen', 'Suchen, zum Beispiel Küche'), on: { input: event => { searchText = event.target.value; fill(); } } }), rows, note);
+    box.append(element('input', { type: 'search', className: 'form-control', value: searchText, 'aria-label': tr('Search the values', 'Werte durchsuchen'), placeholder: tr('Search, for example kitchen', 'Suchen, zum Beispiel Küche'), on: { input: event => { searchText = event.target.value; fill(); } } }), hint, rows, more);
     if (filter) {
       box.append(element('label', { className: 'ss-check' }, element('input', { type: 'checkbox', checked: showAll, on: { change: event => { showAll = event.target.checked; fill(); } } }), tr('Show all values', 'Alle Werte zeigen')));
     }
@@ -503,6 +531,13 @@
       picker(`condition-${index}`, draft.conditions.length > 1 ? `${tr('Value', 'Wert')} ${index + 1}` : tr('Value', 'Wert'), item, FILTERS[filterName], (ref, value) => {
         const wasNumber = item.when === 'above' || item.when === 'below';
         if (item.unit !== undefined && item.unit !== ref.unit) delete item.typed;
+        const fits = FILTERS[filterName];
+        if (!item.source && fits && !fits(value)) {
+          // The limit and the name of the template make no sense for another kind of value.
+          delete item.limit;
+          delete item.typed;
+          if (draft.name === suggestedName) draft.name = suggestedName = freeName(tr('My sensor', 'Mein Sensor'));
+        }
         Object.assign(item, ref);
         delete item.margin;
         if (value.numeric && !wasNumber) {
@@ -514,7 +549,7 @@
           delete item.limit;
           delete item.typed;
         }
-      }),
+      }, true),
       element('div', { className: 'ss-label' }, tr('Condition', 'Bedingung')),
       element('div', { className: 'ss-row' },
         element('div', { className: 'ss-grow' }, select(`when-${index}`, options, item.when, value => { item.when = value; }, tr('Condition', 'Bedingung'))),
@@ -541,6 +576,7 @@
         draft.conditions.push({ source: '', title: '', when: first?.when ?? 'active', ...(first?.type === undefined ? {} : { type: first.type, unit: first.unit }), ...(first?.limit === undefined ? {} : { limit: first.limit }) });
         openPicker = `condition-${draft.conditions.length - 1}`;
         searchText = '';
+        showAll = false;
         render();
       })),
       ...draft.conditions.length > 1 ? [element('div', { className: 'ss-field' },
