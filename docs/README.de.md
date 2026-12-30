@@ -29,7 +29,7 @@ Mit diesem Plugin für [Homebridge](https://homebridge.io) baust du dir **eigene
   <img src="how-it-works.de.svg" alt="Das Plugin läuft in Homebridge, liest die Werte deiner anderen Plugins und gibt neue Sensoren an die Home-App." width="640">
 </p>
 
-**Inhalt:** [Wozu?](#wozu) · [Funktionen](#das-kann-das-plugin) · [Bald verfügbar](#bald-verfügbar) · [Voraussetzungen](#das-brauchst-du) · [Installation](#installation-schritt-für-schritt) · [Vorlagen](#die-vorlagen) · [Normal oder kritisch](#normal-oder-kritisch) · [Matter-Geräte](#matter-geräte) · [Gut zu wissen](#gut-zu-wissen) · [Sicherheit](#sicherheit) · [Hilfe](#hilfe-bei-problemen) · [Teststand](#teststand) · [Roadmap](de/Roadmap.md)
+**Inhalt:** [Wozu?](#wozu) · [Funktionen](#das-kann-das-plugin) · [Bald verfügbar](#bald-verfügbar) · [Voraussetzungen](#das-brauchst-du) · [Installation](#installation-schritt-für-schritt) · [Vorlagen](#die-vorlagen) · [Normal oder kritisch](#normal-oder-kritisch) · [Matter-Geräte](#matter-geräte) · [Gut zu wissen](#gut-zu-wissen) · [Einstellungen](#einstellungen) · [Sicherheit](#sicherheit) · [Hilfe](#hilfe-bei-problemen) · [Teststand](#teststand) · [Roadmap](de/Roadmap.md)
 
 ## So sieht es aus
 
@@ -164,6 +164,41 @@ Beim nächsten Anlegen oder Bearbeiten eines Sensors stehen auch diese Geräte i
 - **Geräte, die direkt in Apple Home sind**, also nicht über Homebridge laufen, kann das Plugin nicht lesen. Gibt es für so ein Gerät ein Homebridge-Plugin, installiere es als Child Bridge und füge diese Bridge nicht zur Home-App hinzu. Die Werte lassen sich trotzdem lesen, und das Gerät erscheint nicht doppelt.
 - **Matter-Geräte und HTTPS:** Läuft die Homebridge-Oberfläche über HTTPS, sind die Werte von Matter-Geräten nicht verfügbar.
 - **Eigene Werttypen:** Einzelne Plugins benutzen Werte, die nicht allgemein bekannt sind. Sie erscheinen nicht in der Liste.
+
+## Einstellungen
+
+Die Einstellungsseite schreibt das für dich. Beispiel für die `config.json`:
+
+```json
+{
+  "platform": "SmartSensors",
+  "name": "Smart Sensors",
+  "sensors": [
+    {
+      "id": "8cf55a16bc86",
+      "name": "Kühlschrank zu warm",
+      "kind": "rule",
+      "show": "leak",
+      "match": "all",
+      "conditions": [
+        { "source": "0E:11:22:33:44:01/5/8/CurrentTemperature", "title": "Kühlschrank: Temperatur", "when": "above", "limit": 8, "margin": 0.5 }
+      ],
+      "minutes": 15
+    }
+  ]
+}
+```
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| `kind` | `rule` (Regel), `finished` (fertig), `stopped` (steht), `battery` (Batterie) oder `ventilation` (Lüften) |
+| `show` | `contact` (Kontaktsensor), `leak` (Wassersensor), `occupancy` (Anwesenheit) oder `motion` (Bewegung) |
+| `match` | `all` (UND) oder `any` (ODER) |
+| `when` | `above` (über), `below` (unter), `active` (aktiv) oder `inactive` (nicht aktiv) |
+| `limit` | Temperaturen stehen hier immer in Grad Celsius, auch wenn die Einstellungsseite Fahrenheit zeigt |
+| `margin` | Nur hier möglich und nicht nötig: ein eigener Abstand statt des automatischen. `0` schaltet ihn aus |
+| `temperatureUnit` | `celsius` oder `fahrenheit`, für die Einstellungsseite und das Log |
+| `debug` | Mehr ins Log schreiben |
 
 ## Sicherheit
 
