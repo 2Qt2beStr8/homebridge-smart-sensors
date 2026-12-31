@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+- A value that is the text "false", "off", "0" or "inactive" now counts as not active.
+
 ## 1.0.0
 
 First stable version. A critical sensor has been tested with a real device, up to the notification on iPhone and Apple Watch.

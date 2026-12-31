@@ -20,6 +20,9 @@ const ACTIVE_STATES: Record<string, number[]> = {
   SecuritySystemTargetState: [0, 1, 2],
 };
 
+/** Texts that mean the opposite of "something is up". */
+const INACTIVE_TEXTS = new Set(['false', 'off', '0', 'inactive']);
+
 type Pair = readonly [active: string, inactive: string];
 const OPEN: Record<Language, Pair> = { en: ['open', 'closed'], de: ['offen', 'geschlossen'] };
 const ON: Record<Language, Pair> = { en: ['on', 'off'], de: ['an', 'aus'] };
@@ -71,7 +74,10 @@ export function isActive({ type, value }: Reading): boolean | undefined {
     return undefined;
   }
   const states = ACTIVE_STATES[type];
-  return states ? states.includes(Number(value)) : typeof value === 'string' || Number(value) !== 0;
+  if (states) {
+    return states.includes(Number(value));
+  }
+  return typeof value === 'string' ? !INACTIVE_TEXTS.has(value.trim().toLowerCase()) : Number(value) !== 0;
 }
 
 /** The value as a number. Undefined if there is none. */

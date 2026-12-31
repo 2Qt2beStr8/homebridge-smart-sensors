@@ -11,6 +11,7 @@ test('knows which HomeKit states mean that something is up', () => {
     ['ContactSensorState', 1, true], ['ContactSensorState', 0, false], ['On', true, true], ['On', 0, false],
     ['CurrentDoorState', 1, false], ['CurrentDoorState', 0, true], ['LockCurrentState', 1, false], ['LockCurrentState', 0, true],
     ['StatusLowBattery', 1, true], ['MotionDetected', undefined, undefined], ['MotionDetected', null, undefined], ['Text', '', undefined], ['Text', 'x', true],
+    ['Text', 'false', false], ['Text', 'Off', false], ['Text', '0', false], ['Text', ' inactive ', false],
   ];
   for (const [type, value, expected] of states) {
     assert.equal(isActive(reading(type, value)), expected, `${type} ${String(value)}`);
